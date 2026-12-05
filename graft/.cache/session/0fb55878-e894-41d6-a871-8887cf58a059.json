@@ -1,0 +1,12 @@
+{
+  "lastQuery": "/caveman [ultra]",
+  "perAgentQuery": {},
+  "graftReads": 0,
+  "sourceReads": 0,
+  "savedTokens": 0,
+  "injectedPointers": [],
+  "nudges": 0,
+  "inputCostMicros": 162770,
+  "inputTokensBilled": 54525,
+  "lastBillingUuid": "39bdd605-388a-43e3-9ade-b3a14c76a4be"
+}
