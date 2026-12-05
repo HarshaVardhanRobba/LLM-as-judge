@@ -8,3 +8,8 @@ wheels/
 
 # Virtual environments
 .venv
+.env
+graft/
+\.cache
+.pytest_cache/ 
+.deepeval/
