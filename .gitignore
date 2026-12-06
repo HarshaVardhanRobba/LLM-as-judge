@@ -13,3 +13,6 @@ graft/
 \.cache
 .pytest_cache/ 
 .deepeval/
+
+backups/
+!backups/.gitkeep
