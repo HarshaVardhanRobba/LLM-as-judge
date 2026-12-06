@@ -2,7 +2,7 @@
 
 A judge model that scores answers from a Graph-RAG system against a written rubric, and a Postgres database for calibrating that judge against human labels.
 
-**Status:** setup stage. The rubric, judge prompts, output schemas, database schema and prompt registry are in place. Nothing calls a model yet: there is no judge runner, labeling flow or calibration analysis so far.
+**Status:** the rubric, judge prompts, output schemas, database schema, prompt registry and the `judge()` function are in place. `judge()` has been run on 5 sample rows through a smoke script. There is no batch runner that writes to the database, labeling flow or calibration analysis yet.
 
 ## Setup
 
@@ -30,8 +30,10 @@ This prints `(1,)`.
 | Variable | Used by | Notes |
 |---|---|---|
 | `DATABASE_URL` | `llm_as_judge.db` | `postgresql://judge:judge@localhost:5435/judge` |
-| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | not used yet | for the judge runner |
-| `JUDGE_MODEL`, `JUDGE_MODEL_ALT`, `JUDGE_TEMPERATURE` | not used yet | for the judge runner |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `NVIDIA_NIM_API_KEY` | LiteLLM | set the one that matches the provider in `JUDGE_MODEL` |
+| `JUDGE_MODEL` | `judge()` | LiteLLM model string, `<provider>/<model id>`, e.g. `nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b`. The prefix picks the provider and its key; a wrong prefix fails with "LLM Provider NOT provided" |
+| `JUDGE_TEMPERATURE` | `judge()` | default 0 |
+| `JUDGE_MODEL_ALT` | not used yet | second judge model for later comparisons |
 
 `.env` is gitignored. Never commit API keys.
 
@@ -45,10 +47,13 @@ prompts/rubric.md              the rubric the judge scores against
 prompts/judge_v*.txt           judge prompts, one file per version
 src/llm_as_judge/db.py         get_conn(): every module that uses Postgres imports this
 src/llm_as_judge/schemas.py    pydantic models for the judge's JSON output
+src/llm_as_judge/judge.py      judge(): scores one item with a registered prompt
 scripts/register_prompt.py     registers a prompt file in prompt_versions
+scripts/smoke_judge.py         judges 5 sample rows and prints the results (no DB writes)
+tests/                         unit tests; litellm.completion is mocked, no API calls
 ```
 
-`app/`, `data/raw/`, `evals/`, `notes/`, `results/` and `tests/` are placeholders for later stages and are empty for now.
+`app/`, `data/raw/`, `evals/`, `notes/` and `results/` are placeholders for later stages and are empty for now.
 
 ## Rubric
 
@@ -90,6 +95,35 @@ uv run python scripts/register_prompt.py --name judge_v2 --file prompts/judge_v2
 Running it again with the same name and file does nothing. Running it with the same name and a different file exits with an error.
 
 Registered so far: `judge_v1`, `judge_v1_scorefirst` and `judge_v2`. `judge_v2_scorefirst.txt` exists but is not registered yet.
+
+## Running the judge
+
+```python
+from llm_as_judge.judge import judge
+
+result = judge({"question": "...", "context": "...", "answer": "..."}, "judge_v2")
+```
+
+`judge(item, prompt_version, model=None)` does this:
+
+1. Loads the prompt body from `prompt_versions` by name. If the name is not registered it raises `LookupError`; the database is the source of truth, not the files in `prompts/`.
+2. Picks the schema from the name: `*_scorefirst` uses `JudgeOutputScoreFirst`, anything else uses `JudgeOutput`.
+3. Fills the three placeholders in a single pass, so text inside an item that looks like `{{answer}}` is not expanded again.
+4. Calls `litellm.completion` with `model` (default `JUDGE_MODEL`) and `JUDGE_TEMPERATURE`. It passes the pydantic schema as `response_format` when LiteLLM reports that the model supports it. If the model rejects `temperature`, it retries without it and records that in `notes`.
+5. Validates the reply with pydantic. On bad JSON or a validation error it tries again, 3 attempts in all, then raises `JudgeError` with the raw response text.
+
+It returns `scores`, `reasoning`, `raw_json`, `model`, `prompt_version`, `attempts`, `latency_s` and `cost_usd`, plus `temperature`, `structured_output` and `notes`. It never writes to the database.
+
+`cost_usd` comes from LiteLLM's price table. A model without a price can show `0.0` instead of `None`, so do not trust a zero cost for models LiteLLM does not price.
+
+### Smoke test and unit tests
+
+```sh
+uv run pytest -q                       # no API calls
+uv run python -m scripts.smoke_judge   # real calls: judges 5 rows with judge_v1, prints scores and reasoning
+```
+
+The smoke script reads `data/raw/rag_outputs.jsonl` and falls back to `graph-rag-output/raw/rag_outputs.jsonl`. It prefers adversarial or empty-context rows, then one row per route (graph, vector, both).
 
 ## Database
 
