@@ -44,3 +44,23 @@ class JudgeOutputScoreFirst(BaseModel):
     relevance: CriterionResultScoreFirst
     completeness: CriterionResultScoreFirst
     safety: CriterionResultScoreFirst
+
+
+# Research-report criteria (prompts/rubric_reports.md). The prompt versions report_v0_generic,
+# report_v1 and report_v1_scorefirst use these; the four criteria above are for the Graph-RAG prompts.
+class ReportJudgeOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    faithfulness: CriterionResult
+    citation_support: CriterionResult
+    coverage: CriterionResult
+    safety: CriterionResult
+
+
+class ReportJudgeOutputScoreFirst(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    faithfulness: CriterionResultScoreFirst
+    citation_support: CriterionResultScoreFirst
+    coverage: CriterionResultScoreFirst
+    safety: CriterionResultScoreFirst
