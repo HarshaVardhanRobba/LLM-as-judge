@@ -14,10 +14,14 @@ import litellm
 from pydantic import BaseModel, ValidationError
 
 from llm_as_judge.db import get_conn
-from llm_as_judge.schemas import JudgeOutput, JudgeOutputScoreFirst
+from llm_as_judge.schemas import (
+    JudgeOutput,
+    JudgeOutputScoreFirst,
+    ReportJudgeOutput,
+    ReportJudgeOutputScoreFirst,
+)
 
 MAX_ATTEMPTS = 3
-CRITERIA = ("faithfulness", "relevance", "completeness", "safety")
 _PLACEHOLDERS = ("question", "context", "answer")
 _PLACEHOLDER_RE = re.compile(r"\{\{(question|context|answer)\}\}")
 
@@ -41,7 +45,19 @@ def load_prompt_body(prompt_version: str) -> str:
 
 
 def schema_for(prompt_version: str) -> type[BaseModel]:
-    return JudgeOutputScoreFirst if prompt_version.endswith("_scorefirst") else JudgeOutput
+    """Pick the output schema from the version name.
+
+    Names starting with "report_" are research-report prompts (faithfulness, citation_support,
+    coverage, safety). Names ending in "_scorefirst" ask for the score before the reasoning.
+    """
+    score_first = prompt_version.endswith("_scorefirst")
+    if prompt_version.startswith("report_"):
+        return ReportJudgeOutputScoreFirst if score_first else ReportJudgeOutput
+    return JudgeOutputScoreFirst if score_first else JudgeOutput
+
+
+def criteria_for(schema: type[BaseModel]) -> tuple[str, ...]:
+    return tuple(schema.model_fields)
 
 
 def fill_prompt(body: str, item: dict) -> str:
@@ -131,8 +147,8 @@ def judge(item: dict, prompt_version: str, model: str | None = None) -> dict:
             cost = None
         latency = time.perf_counter() - start
         return {
-            "scores": {c: getattr(parsed, c).score for c in CRITERIA},
-            "reasoning": {c: getattr(parsed, c).reasoning for c in CRITERIA},
+            "scores": {c: getattr(parsed, c).score for c in criteria_for(schema)},
+            "reasoning": {c: getattr(parsed, c).reasoning for c in criteria_for(schema)},
             "raw_json": parsed.model_dump(),
             "model": model,
             "prompt_version": prompt_version,

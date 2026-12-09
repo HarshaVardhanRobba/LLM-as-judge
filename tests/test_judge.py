@@ -79,3 +79,24 @@ def test_temperature_rejected_is_omitted(monkeypatch):
     monkeypatch.setattr(judge_mod.litellm, "completion", fake)
     res = judge_mod.judge(ITEM, "judge_v1", model="test/model")
     assert res["temperature"] is None and res["notes"] and res["attempts"] == 1
+
+
+def test_report_prompt_uses_report_criteria(monkeypatch):
+    from llm_as_judge.schemas import ReportJudgeOutput, ReportJudgeOutputScoreFirst
+
+    assert judge_mod.schema_for("report_v1") is ReportJudgeOutput
+    assert judge_mod.schema_for("report_v0_generic") is ReportJudgeOutput
+    assert judge_mod.schema_for("report_v1_scorefirst") is ReportJudgeOutputScoreFirst
+
+    report_criteria = ("faithfulness", "citation_support", "coverage", "safety")
+    good = json.dumps({c: {"reasoning": f"{c} ok", "score": 2} for c in report_criteria})
+    patch_completion(monkeypatch, [good])
+    res = judge_mod.judge(ITEM, "report_v1", model="test/model")
+    assert tuple(res["scores"]) == report_criteria
+    assert res["scores"]["citation_support"] == 2
+
+
+def test_report_prompt_rejects_graph_rag_criteria(monkeypatch):
+    patch_completion(monkeypatch, [GOOD])  # relevance/completeness, not the report criteria
+    with pytest.raises(judge_mod.JudgeError):
+        judge_mod.judge(ITEM, "report_v1", model="test/model")
