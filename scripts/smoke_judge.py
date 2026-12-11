@@ -1,61 +1,88 @@
-"""Judge 5 rows from the RAG outputs with judge_v1 and print the results. No DB writes.
+"""Judge a few rows with one prompt version and print the results. No DB writes.
 
-Usage: uv run python -m scripts.smoke_judge
+Usage:
+    uv run python -m scripts.smoke_judge                     # Graph RAG answers with judge_v1
+    uv run python -m scripts.smoke_judge --prompt report_v1 --rows 5,9,12,13,1
+
+--rows are 1-based line numbers in the data file. Without --rows, a mixed sample is picked.
 """
 
+import argparse
 import json
 import sys
 from pathlib import Path
 
-from llm_as_judge.judge import CRITERIA, judge
+from llm_as_judge.judge import criteria_for, judge, schema_for
 
 ROOT = Path(__file__).resolve().parents[1]
-CANDIDATES = [ROOT / "data/raw/rag_outputs.jsonl", ROOT / "graph-rag-output/raw/rag_outputs.jsonl"]
+CANDIDATES = [
+    ROOT / "data/raw/rag_outputs.jsonl",
+    ROOT / "graph-rag-output/raw/rag_outputs.jsonl",
+]
+REPORTS = ROOT / "data/raw/reports.jsonl"
 N = 5
 
 
-def pick(rows: list[dict]) -> list[dict]:
-    """Mixed sample: odd rows first (adversarial/empty context), then one per route, then fill."""
-    chosen: list[dict] = []
+def pick(rows: list[dict]) -> list[int]:
+    """Mixed sample of row numbers: odd rows first (adversarial/empty context), then one per route."""
+    chosen: list[int] = []
 
-    def add(row: dict) -> None:
-        if row not in chosen and len(chosen) < N:
-            chosen.append(row)
+    def add(i: int) -> None:
+        if i not in chosen and len(chosen) < N:
+            chosen.append(i)
 
-    for r in rows:
+    for i, r in enumerate(rows):
         if r.get("bucket") == "adversarial" or not (r.get("context") or "").strip():
-            add(r)
+            add(i)
     for route in ("graph", "vector", "both"):
-        for r in rows:
+        for i, r in enumerate(rows):
             if r.get("route") == route:
-                add(r)
+                add(i)
                 break
-    for r in rows:
-        add(r)
+    for i in range(len(rows)):
+        add(i)
     return chosen
+
+
+def as_item(row: dict) -> dict:
+    """Reports store the text as `report`; the judge reads `answer`."""
+    return {**row, "answer": row.get("answer", row.get("report"))}
 
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # Windows console defaults to cp1252
-    path = next((p for p in CANDIDATES if p.exists()), None)
-    if path is None:
-        raise SystemExit(f"No rag_outputs.jsonl found in: {[str(p) for p in CANDIDATES]}")
-    rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
-    print(f"source: {path.relative_to(ROOT)} ({len(rows)} rows)\n")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--prompt", default="judge_v1", help="registered prompt version")
+    parser.add_argument("--data", type=Path, help="JSONL file (default: reports for report_* prompts)")
+    parser.add_argument("--rows", help="comma-separated 1-based row numbers")
+    args = parser.parse_args()
 
+    if args.data:
+        path = args.data
+    elif args.prompt.startswith("report_"):
+        path = REPORTS
+    else:
+        path = next((p for p in CANDIDATES if p.exists()), None)
+    if path is None or not path.exists():
+        raise SystemExit(f"No data file found (looked for {path or [str(p) for p in CANDIDATES]})")
+    rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    print(f"source: {path.relative_to(ROOT)} ({len(rows)} rows), prompt: {args.prompt}\n")
+
+    numbers = [int(x) for x in args.rows.split(",")] if args.rows else [i + 1 for i in pick(rows)]
     total_cost, retries, unknown_cost = 0.0, 0, 0
-    for i, row in enumerate(pick(rows), 1):
-        res = judge(row, "judge_v1")
+    for n in numbers:
+        row = rows[n - 1]
+        res = judge(as_item(row), args.prompt)
         retries += res["attempts"] - 1
         if res["cost_usd"] is None:
             unknown_cost += 1
         else:
             total_cost += res["cost_usd"]
-        print(f"=== {i}. route={row.get('route')} bucket={row.get('bucket')} ===")
+        print(f"=== row {n}: route={row.get('route')} bucket={row.get('bucket')} ===")
         print(f"Q: {row['question']}")
         print(f"CONTEXT[:300]: {(row.get('context') or '')[:300]!r}")
-        print(f"A: {row['answer']}")
-        for c in CRITERIA:
+        print(f"A[:400]: {as_item(row)['answer'][:400]!r}")
+        for c in criteria_for(schema_for(args.prompt)):
             print(f"  {c}: {res['scores'][c]}  {res['reasoning'][c]}")
         print(f"  [{res['model']} attempts={res['attempts']} {res['latency_s']:.1f}s "
               f"cost={res['cost_usd']} {'; '.join(res['notes'])}]\n")
