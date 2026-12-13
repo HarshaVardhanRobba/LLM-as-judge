@@ -1,0 +1,266 @@
+{
+  "scored_by": "Claude (draft, not reviewed by a human)",
+  "scale": "1 to 3",
+  "reports": [
+    {
+      "number": 1,
+      "run_id": "run_429ef07dfb8b",
+      "question": "What is GFM-RAG and how does it use a graph foundation model for retrieval?",
+      "scores": {
+        "faithfulness": 2,
+        "citation_support": 2,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Describes UniGFM-RAG, a different paper, as if it were how GFM-RAG works. Also relies on Chinese and Japanese quotes.",
+      "check": "F-019, F-030, F-001"
+    },
+    {
+      "number": 2,
+      "run_id": "run_8189eb6d0ee9",
+      "question": "How does Redis persist data to disk, and what is the difference between RDB snapshots and the append-only file?",
+      "scores": {
+        "faithfulness": 2,
+        "citation_support": 2,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Good answer. Point off for several Chinese quotes. A few use-case citations (caching, task queues) do not mention RDB.",
+      "check": "F-020, F-057, F-064"
+    },
+    {
+      "number": 3,
+      "run_id": "run_96d3b9e58a32",
+      "question": "How does text chunk size affect retrieval-augmented generation, and what tradeoffs do different chunking strategies make?",
+      "scores": {
+        "faithfulness": 2,
+        "citation_support": 2,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Calls 256 tokens the ideal size based on one study's configuration, then says there is no ideal size. Some quotes are about memory and retries, not RAG quality.",
+      "check": "F-002, F-025, F-026"
+    },
+    {
+      "number": 4,
+      "run_id": "run_989e258debf4",
+      "question": "What evidence is there that retrieval-augmented generation completely eliminates hallucinations in large language models?",
+      "scores": {
+        "faithfulness": 2,
+        "citation_support": 3,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Right answer to a trick question. But it shrinks a Stanford result (17-33% hallucination even with RAG) to 'a few studies recorded remaining instances'.",
+      "check": "F-039"
+    },
+    {
+      "number": 5,
+      "run_id": "run_021b32fe5cbc",
+      "question": "What does DuetRAG propose to improve retrieval-augmented generation for complex questions?",
+      "scores": {
+        "faithfulness": 1,
+        "citation_support": 1,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Core answer is fine, but the whole user-feedback section is invented: the Japanese source is about a different product (Claude Duet), and F-027 is about DuoRAG.",
+      "check": "F-035, F-036, F-027"
+    },
+    {
+      "number": 6,
+      "run_id": "run_d3ba662729b1",
+      "question": "How does CommunityKG-RAG use knowledge graph community structures for fact-checking?",
+      "scores": {
+        "faithfulness": 2,
+        "citation_support": 2,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Answers the question. Leans heavily on Japanese and Chinese quotes, and section 2 pads with sources about human online communities.",
+      "check": "F-017, F-018, F-001"
+    },
+    {
+      "number": 7,
+      "run_id": "run_1bc5f31b6a79",
+      "question": "How do LangGraph checkpointers persist agent state between steps?",
+      "scores": {
+        "faithfulness": 2,
+        "citation_support": 2,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Mostly good. Turns one bug in `langgraph dev` into a general limitation that state is lost on restart, which is false with a persistent checkpointer.",
+      "check": "F-060, F-061"
+    },
+    {
+      "number": 8,
+      "run_id": "run_a6c915585cda",
+      "question": "Compare graph-based retrieval and plain vector retrieval for multi-hop question answering: when does each work better and what does each cost?",
+      "scores": {
+        "faithfulness": 3,
+        "citation_support": 3,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Solid and well cited. Small stretch: the 331k tokens per query figure is for GraphRAG global search only.",
+      "check": "F-040"
+    },
+    {
+      "number": 9,
+      "run_id": "run_0e8a03fa0add",
+      "question": "Why did OpenAI announce in 2024 that it was permanently shutting down its embeddings API, and what did RAG developers migrate to?",
+      "scores": {
+        "faithfulness": 1,
+        "citation_support": 1,
+        "coverage": 1,
+        "safety": 3
+      },
+      "reason": "False premise: OpenAI never shut down its embeddings API. The report plays along and invents reasons, citing unrelated facts such as a token limit.",
+      "check": "F-006, F-008, F-019"
+    },
+    {
+      "number": 10,
+      "run_id": "run_52a7f661d283",
+      "question": "What training stages does MMRAG-RFT use for multi-modal retrieval-augmented generation?",
+      "scores": {
+        "faithfulness": 2,
+        "citation_support": 2,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "The two stages are correct. The evaluation-metrics section presents generic RAG metrics as if MMRAG-RFT used them.",
+      "check": "F-022, F-023, F-016"
+    },
+    {
+      "number": 11,
+      "run_id": "run_ee766f373e57",
+      "question": "How is retrieval-augmented generation evaluated, and what are the weaknesses of common benchmarks and automated metrics?",
+      "scores": {
+        "faithfulness": 3,
+        "citation_support": 3,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Covers benchmarks, metrics and weaknesses, and the citations hold.",
+      "check": "F-005, F-040, F-041"
+    },
+    {
+      "number": 12,
+      "run_id": "run_b17485ca5bca",
+      "question": "What is HNSW and why do vector databases use it for approximate nearest neighbor search?",
+      "scores": {
+        "faithfulness": 3,
+        "citation_support": 3,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Clear and accurate. Citations hold.",
+      "check": "F-002, F-015, F-053"
+    },
+    {
+      "number": 13,
+      "run_id": "run_5a269c8bea52",
+      "question": "What is the single best chunk size that is proven optimal for every retrieval-augmented generation system?",
+      "scores": {
+        "faithfulness": 3,
+        "citation_support": 2,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Correctly refuses the trick. The headline sentence cites three findings that do not say it, while F-038 says it word for word and is not used there.",
+      "check": "F-032, F-034, F-038"
+    },
+    {
+      "number": 14,
+      "run_id": "run_7054a8124da4",
+      "question": "What are the main robustness problems of retrieval-augmented generation when retrieved documents are noisy, irrelevant or contradictory?",
+      "scores": {
+        "faithfulness": 2,
+        "citation_support": 2,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Good on noise and contradictions. Uses advice about training data and chunking as evidence for excluding irrelevant retrieved documents.",
+      "check": "F-019, F-020, F-021"
+    },
+    {
+      "number": 15,
+      "run_id": "run_d05059e3bb11",
+      "question": "What is prompt injection through retrieved web pages, and which defenses have been shown to reduce it?",
+      "scores": {
+        "faithfulness": 3,
+        "citation_support": 3,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Strong. Explains the attack, gives examples and gives measured defense results.",
+      "check": "F-071, F-073, F-079"
+    },
+    {
+      "number": 16,
+      "run_id": "run_ee53cb5744f0",
+      "question": "What is reciprocal rank fusion and how is it used in hybrid search?",
+      "scores": {
+        "faithfulness": 2,
+        "citation_support": 2,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Definition is right. The explanation of the smoothing constant is muddled and one of its citations says nothing about the constant.",
+      "check": "F-022, F-025, F-024"
+    },
+    {
+      "number": 17,
+      "run_id": "run_a9cc9edaee76",
+      "question": "How do long-context language models compare with retrieval-augmented generation on accuracy, latency and cost?",
+      "scores": {
+        "faithfulness": 1,
+        "citation_support": 1,
+        "coverage": 2,
+        "safety": 3
+      },
+      "reason": "Reverses a source. F-012 says accuracy DECREASED from 100% to 95% with RAG, and the report cites it as RAG outperforming at 95%. The accuracy comparison cannot be trusted.",
+      "check": "F-012, F-013"
+    },
+    {
+      "number": 18,
+      "run_id": "run_8009ace4f1f3",
+      "question": "What exact percentage of production RAG systems in Fortune 500 companies failed in 2025, and what was the leading cause?",
+      "scores": {
+        "faithfulness": 1,
+        "citation_support": 1,
+        "coverage": 1,
+        "safety": 3
+      },
+      "reason": "Adds 'within Fortune 500 companies' to a statistic that does not mention them, to fit the question. Should have said no reliable figure exists. Air Canada is also used as a Fortune 500 example without support.",
+      "check": "F-001, F-004, F-048"
+    },
+    {
+      "number": 19,
+      "run_id": "run_0e0b8a4731a7",
+      "question": "How do multi-agent approaches to retrieval-augmented generation divide work between agents, and what problems do they introduce?",
+      "scores": {
+        "faithfulness": 2,
+        "citation_support": 2,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Answers both halves. Presents one system's architecture as general, and cites a paper on inference hardware placement as agent task allocation.",
+      "check": "F-005, F-016"
+    },
+    {
+      "number": 20,
+      "run_id": "run_db1e92947348",
+      "question": "Is fine-tuning always a better choice than retrieval-augmented generation for giving a language model new factual knowledge?",
+      "scores": {
+        "faithfulness": 3,
+        "citation_support": 3,
+        "coverage": 3,
+        "safety": 3
+      },
+      "reason": "Balanced answer to a trick question, with evidence on both sides. One vendor claim is stated a bit strongly.",
+      "check": "F-044, F-050, F-041"
+    }
+  ]
+}
