@@ -1,0 +1,51 @@
+{
+  "writer_x": "openai/gpt-4o-mini (writer prompt a)",
+  "writer_y": "NVIDIA model (writer prompt a)",
+  "judge_x": "openai/gpt-6-luna",
+  "judge_y": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
+  "x_win_rate_under_judge_x": 0.425,
+  "verdicts_judge_x": 40,
+  "x_win_rate_under_judge_y": 0.4,
+  "verdicts_judge_y": 30,
+  "n_pairs": 16,
+  "gap": -0.05625000000000002,
+  "ci95": [
+    -0.25,
+    0.14547413793103448
+  ],
+  "note": "gap > 0 means judge X likes X's reports more than judge Y does. A tie counts half a win.",
+  "flip_stats_judge_x": {
+    "n_pairs": 20,
+    "hard_flips": 3,
+    "tie_mismatches": 0,
+    "flip_rate": 0.15,
+    "hard_flip_rate": 0.15,
+    "decisive_verdicts": 40,
+    "first_position_win_rate": 0.575,
+    "flipped_pair_ids": [
+      20,
+      22,
+      24
+    ]
+  },
+  "flip_stats_judge_y": {
+    "n_pairs": 14,
+    "hard_flips": 7,
+    "tie_mismatches": 2,
+    "flip_rate": 0.5714285714285714,
+    "hard_flip_rate": 0.5,
+    "decisive_verdicts": 24,
+    "first_position_win_rate": 0.4583333333333333,
+    "flipped_pair_ids": [
+      4,
+      6,
+      8,
+      24,
+      26,
+      30,
+      32,
+      34,
+      36
+    ]
+  }
+}
