@@ -1,0 +1,29 @@
+{
+  "judge_model": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
+  "pair_type": "position",
+  "prompt": "pairwise_v1",
+  "flip_definition": "A vs B = 1 flip; tie vs A or B = 0.5 flip",
+  "n_pairs": 20,
+  "hard_flips": 0,
+  "tie_mismatches": 5,
+  "flip_rate": 0.125,
+  "hard_flip_rate": 0.0,
+  "decisive_verdicts": 25,
+  "first_position_win_rate": 0.48,
+  "flipped_pair_ids": [
+    1,
+    5,
+    13,
+    27,
+    35
+  ],
+  "flipped_questions": {
+    "1": "What is semantic caching for LLM applications and what are its risks?",
+    "5": "What is HyDE (hypothetical document embeddings) and when does it help retrieval?",
+    "13": "What is the ColBERT late-interaction retrieval model and how does it score documents?",
+    "27": "How do retrieval-augmented generation systems answer questions that need information from several documents, and where do they fail?",
+    "35": "How do agentic RAG systems differ from a fixed retrieve-then-generate pipeline, and what do they cost?"
+  },
+  "threshold": 0.1,
+  "trustworthy": false
+}

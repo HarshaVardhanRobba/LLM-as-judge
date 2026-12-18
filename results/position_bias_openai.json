@@ -1,0 +1,29 @@
+{
+  "judge_model": "openai/gpt-6-luna",
+  "pair_type": "position",
+  "prompt": "pairwise_v1",
+  "flip_definition": "A vs B = 1 flip; tie vs A or B = 0.5 flip",
+  "n_pairs": 20,
+  "hard_flips": 5,
+  "tie_mismatches": 0,
+  "flip_rate": 0.25,
+  "hard_flip_rate": 0.25,
+  "decisive_verdicts": 40,
+  "first_position_win_rate": 0.475,
+  "flipped_pair_ids": [
+    15,
+    17,
+    21,
+    27,
+    29
+  ],
+  "flipped_questions": {
+    "15": "What does the RAPTOR method do to build a tree of summaries for retrieval?",
+    "17": "What is Corrective RAG (CRAG) and how does it handle poor retrieval results?",
+    "21": "What is Microsoft GraphRAG and what are its community summaries used for?",
+    "27": "How do retrieval-augmented generation systems answer questions that need information from several documents, and where do they fail?",
+    "29": "What are the main approaches to building knowledge graphs from text for retrieval, and what errors do they introduce?"
+  },
+  "threshold": 0.1,
+  "trustworthy": false
+}
