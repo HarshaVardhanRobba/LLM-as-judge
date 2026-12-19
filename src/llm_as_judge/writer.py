@@ -107,10 +107,13 @@ def _parse(text: str) -> ReportDraft:
     return ReportDraft.model_validate_json(text)
 
 
-def write_report(registry: str, variant: str, model: str, attempts: int = 3) -> dict:
-    """Write one report. Returns {"report": text, "model": model, "variant": variant, "attempts": n}."""
+def write_report(registry: str, variant: str, model: str, attempts: int = 3, system: str | None = None) -> dict:
+    """Write one report. Returns {"report": text, "model": model, "variant": variant, "attempts": n}.
+
+    `system` replaces the built-in prompt for `variant`, for example text read from a prompt file in a PR.
+    """
     messages = [
-        {"role": "system", "content": SYSTEMS[variant] + JSON_INSTRUCTION},
+        {"role": "system", "content": (system if system is not None else SYSTEMS[variant]) + JSON_INSTRUCTION},
         {"role": "user", "content": registry},
     ]
     valid = finding_ids(registry)
