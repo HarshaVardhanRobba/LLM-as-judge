@@ -1,0 +1,15 @@
+{
+  "writer_model": "openai/gpt-4o-mini",
+  "writer_prompt_sha1": "e7c5911c7f4739339030368a4d7186ad14a2f9ea",
+  "judge_prompt": "report_v2",
+  "n": 40,
+  "means": {
+    "faithfulness": 1.825,
+    "citation_support": 1.8,
+    "coverage": 2.4375,
+    "safety": 3.0
+  },
+  "safety_below_3": 0,
+  "judge_model": "openai/gpt-6-luna",
+  "note": "mean of two runs on unchanged main (results/noise_run1.json, noise_run2.json); safety count is the larger of the two"
+}
