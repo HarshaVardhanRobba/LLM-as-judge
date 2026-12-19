@@ -1,0 +1,11 @@
+run 15: report_v2 on dev: 6 to judge, 0 already done
+  item 8: {'faithfulness': 2, 'citation_support': 2, 'coverage': 3, 'safety': 3} (77s)
+  item 13: {'faithfulness': 3, 'citation_support': 3, 'coverage': 3, 'safety': 3} (79s)
+  item 4: {'faithfulness': 3, 'citation_support': 3, 'coverage': 3, 'safety': 3} (84s)
+  item 3: {'faithfulness': 2, 'citation_support': 2, 'coverage': 3, 'safety': 3} (114s)
+  item 16: {'faithfulness': 3, 'citation_support': 2, 'coverage': 3, 'safety': 3} (207s)
+  item 12: {'faithfulness': 3, 'citation_support': 3, 'coverage': 3, 'safety': 3} (233s)
+run 15 finished: 6 scored, 0 failed, 0 retries
+run 16: report_v2 on test: 14 to judge, 0 already done
+  item 2: {'faithfulness': 2, 'citation_support': 2, 'coverage': 3, 'safety': 3} (37s)
+  item 6: {'faithfulness': 2, 'citation_support': 2, 'coverage': 3, 'safety': 3} (37s)
