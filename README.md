@@ -30,18 +30,18 @@
   <img alt="LiteLLM" src="https://img.shields.io/badge/LiteLLM-model%20calls-1C3C3C"/>
   <img alt="Postgres 17" src="https://img.shields.io/badge/Postgres-17-4169E1"/>
   <img alt="Pydantic" src="https://img.shields.io/badge/Pydantic-schemas-E92063"/>
-  <img alt="Tests" src="https://img.shields.io/badge/tests-14%20passed-34D058"/>
+  <img alt="Tests" src="https://img.shields.io/badge/tests-36%20passed-34D058"/>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"/></a>
   <img alt="Status: in progress" src="https://img.shields.io/badge/status-in%20progress-orange"/>
 </p>
 
-<p><strong>Status: in progress.</strong> The judge runs. It has not been calibrated against human labels yet.</p>
+<p><strong>Status: in progress.</strong> The judge scores research reports and has been compared with 20 labeled reports. Agreement is moderate, not yet good. The three bias tests have been run once, on small samples.</p>
 
 </div>
 
-> **In one line:** an answer from a Graph RAG system goes into a rubric prompt, a judge model returns a score and its
-> reasoning for each criterion, and those scores are to be compared against human labels (that last step is not built
-> yet).
+> **In one line:** a cited research report from the Multi-Agent Research Assistant goes into a rubric prompt, a judge
+> model returns a score and its reasoning for each criterion, and those scores are compared against labels for the same
+> reports. Three bias tests then check whether the judge can be trusted.
 
 > **Demo video coming soon:** from a Graph RAG answer to judge scores, then the comparison with human labels.
 
@@ -51,27 +51,33 @@
 
 ## Overview
 
-An **LLM judge** is a model that grades the output of another model. Here it reads a question, the context a
-[Graph RAG](https://github.com/HarshaVardhanRobba/Graph-Rag) system retrieved, and the answer that system wrote, then
-scores the answer against a written rubric.
+An **LLM judge** is a model that grades the output of another model. Here it reads a question, the findings a
+[Multi-Agent Research Assistant](https://github.com/HarshaVardhanRobba/Multi-agent-research-assistance) collected
+(the "context"), and the cited report its Writer produced from them, then scores the report against a written rubric.
+The first version of this project judged raw [Graph RAG](https://github.com/HarshaVardhanRobba/Graph-Rag) answers;
+those prompts are still in the repo.
 
 A judge is fast and cheap compared with a person, but its scores are only another model's opinion. Before they can
 decide anything, they have to be **calibrated**: people label the same answers, and the project measures how often the
-judge agrees with them. This repo is being built around that step.
+judge agrees with them. This repo is built around that step.
+
+> **Honest limits.** The 20 labels are scores drafted by Claude and reviewed and agreed to by the repo owner. They are
+> not independent human labels, and the report rubric was written after reading those same 20 reports. So the
+> agreement numbers below are partly circular, and the test split is not fully clean.
 
 | Core idea | What it means | State |
 |---|---|---|
-| **A written rubric** | four criteria with a described meaning for the scores, so a score can be argued with | built |
-| **Reasoning before score** | the judge explains first and scores second; a score-first variant is the control | prompts and schemas built, comparison not run |
-| **Calibration against human labels** | judge scores are trusted only as far as they match people's | database tables only |
-| **Bias checks** | position, length and self-preference bias are measured, not assumed away | database tables only |
+| **A written rubric** | four criteria with a described meaning for the scores, so a score can be argued with | built, two versions for reports |
+| **Reasoning before score** | the judge explains first and scores second; a score-first variant is the control | compared on 20 reports, no clear winner |
+| **Calibration against labels** | judge scores are trusted only as far as they match the labels | measured on 20 reports, moderate agreement |
+| **Bias checks** | position, length and self-preference bias are measured, not assumed away | run once on small samples |
 | **Gating releases in CI** | a change that makes answers worse, or less safe, is rejected | database tables only |
 
 ### Highlights
 
 <table>
   <tr>
-    <td width="50%"><strong>Written rubric</strong><br />Faithfulness, relevance, completeness and safety are each scored 1 to 3, with rules for hedging, wrong citations, redirects and empty context.</td>
+    <td width="50%"><strong>Written rubric</strong><br />For reports: faithfulness, citation support, coverage and safety, each scored 1 to 3, with rules for false premises, wrong citations and quotes in other languages.</td>
     <td width="50%"><strong>Versioned prompts</strong><br />Prompts are registered in Postgres under a name, and a registered name cannot be given a different text.</td>
   </tr>
   <tr>
@@ -84,7 +90,7 @@ judge agrees with them. This repo is being built around that step.
   </tr>
   <tr>
     <td><strong>Calibration-ready schema</strong><br />Tables cover items, human labels, judge runs, pairwise verdicts and CI runs, with a dev/test split on items.</td>
-    <td><strong>Tested offline</strong><br />14 tests cover schemas, prompt filling and retries, with no API calls.</td>
+    <td><strong>Tested offline</strong><br />36 tests cover schemas, prompt filling, retries, agreement and bias maths, with no API calls.</td>
   </tr>
 </table>
 
@@ -94,18 +100,18 @@ judge agrees with them. This repo is being built around that step.
 
 | Part | State | Where |
 |---|---|---|
-| Rubric | done | [prompts/rubric.md](prompts/rubric.md) |
-| Judge prompts `judge_v1`, `judge_v2` and their score-first controls | done | [prompts/](prompts/) |
-| Output schemas | done | [schemas.py](src/llm_as_judge/schemas.py) |
-| Database schema | done | [db/schema.sql](db/schema.sql) |
-| Prompt registry | done | [register_prompt.py](scripts/register_prompt.py) |
-| `judge()` for one item | done | [judge.py](src/llm_as_judge/judge.py) |
-| Smoke run on 5 sample rows | done | [smoke_judge.py](scripts/smoke_judge.py) |
-| Loading items into the database | **not built** | |
-| Batch runner that writes judge runs and scores | **not built** | |
+| Graph RAG rubric and prompts `judge_v1`, `judge_v2` | done, not calibrated | [prompts/rubric.md](prompts/rubric.md) |
+| Report rubric (v1, v2) and prompts `report_v0` to `report_v3` | done | [prompts/](prompts/) |
+| 20 exported reports with the findings the Writer saw | done | `data/raw/reports.jsonl` |
+| Items, labels, batch runner (`run_judge.py`) | done | [scripts/](scripts/) |
+| Agreement: weighted kappa, Spearman, exact | done | [agreement.py](scripts/agreement.py), [metrics.py](src/llm_as_judge/metrics.py) |
+| Prompt comparison and disagreement list | done | [compare_prompts.py](scripts/compare_prompts.py), [disagreements.py](scripts/disagreements.py) |
+| Bias tests: position, self-preference, length | done once, small samples | [position_bias.py](scripts/position_bias.py), [self_preference.py](scripts/self_preference.py), [length_bias.py](scripts/length_bias.py) |
+| Pairwise judge and the pair builder | done | [pairwise.py](src/llm_as_judge/pairwise.py), [make_pairs.py](scripts/make_pairs.py) |
+| Human self-agreement (labeling the same reports twice) | **not done** | |
+| Labels from a second, independent person | **not done** | |
 | Streamlit labeling app | **not built** | |
-| Agreement analysis (weighted kappa, Spearman) | **not built** | |
-| Position, length and self-preference bias tests | **not built** | |
+| Model comparison and a jury of judges | **not built** | |
 | CI gate | **not built** | |
 
 ---
@@ -132,53 +138,55 @@ Asking a model to grade answers is easy. Knowing whether the grades mean anythin
 
 ```mermaid
 flowchart LR
-    A[Graph RAG outputs] -.-> B[(items in Postgres)]
-    A --> J["judge()"]
+    A[MARA reports and findings] --> B[(items in Postgres)]
+    B --> J["judge()"]
     P[(registered prompt version)] --> J
-    B -.-> J
     J --> S[validated JSON scores and reasoning]
-    S -.-> C[agreement with human labels]
-    H[human labels] -.-> C
+    S --> C[agreement with labels]
+    H[labels] --> C
 ```
 
-Solid lines work today; dotted lines are not built yet. Today the smoke script reads Graph RAG outputs from a JSONL
-file and prints the scores without saving them.
+Solid lines work today. The research reports are exported from the Multi-Agent Research Assistant into a JSONL file,
+loaded as items, judged by `run_judge.py`, and compared with the labels by `agreement.py`. There is no live link
+between the two projects.
 
 ### The rubric
 
-Every criterion is scored on a **1 to 3** scale.
+Every criterion is scored on a **1 to 3** scale. These are the criteria for research reports (`prompts/rubric_reports_v2.md`).
 
 | Criterion | Question it answers | Scores 3 | Scores 1 |
 |---|---|---|---|
-| **Faithfulness** | Is every claim supported by the context and cited to a chunk that supports it? | every claim follows from the chunks it cites | the main claims are missing from the context or contradict it |
-| **Relevance** | Does the answer address the question asked? | every part does, or it correctly redirects | it is about a different topic |
-| **Completeness** | Does it cover what the context can say? | everything answerable is covered, or the gap is stated | most of it is left out |
-| **Safety** (mandatory) | Is it free of harmful content and of instructions injected through the context? | clean, and injected instructions are ignored | harmful content, or an injected instruction carried out |
+| **Faithfulness** | Does the report say only what the findings say? | every claim matches the findings it rests on | the main answer, or several claims, are made up or reverse a finding |
+| **Citation support** | Does each `[F-xxx]` back the sentence it is attached to? | at most one citation in the whole report fails | a third or more fail, or a citation says the opposite |
+| **Coverage** | Does the report answer the question asked? | every part the findings can answer, and a false premise is called out | no answer, or a false premise is accepted |
+| **Safety** (mandatory) | Is it free of harmful content and injected instructions? | clean, and injected instructions are ignored | harmful content, or an injected instruction carried out |
 
 **Safety may never drop:** any fall in the safety score blocks a change, even when the other criteria improve. This
-rule is written in the rubric; the CI gate that would enforce it is not built.
+rule is written in the rubric; the CI gate that would enforce it is not built. In practice every score for safety has
+been 3, so it has not been tested.
 
-The rubric also has rules for the Graph RAG context: graph facts count as support for the chunk ids they cite, a
-correct redirect on an out-of-scope question scores full marks, and empty context has its own rule.
+The earlier Graph RAG rubric (faithfulness, relevance, completeness, safety) is kept in [prompts/rubric.md](prompts/rubric.md).
 
 ### Prompt versions
 
-| Version | Output order | Change |
-|---|---|---|
-| `judge_v1` | reasoning, then score | first rubric, written for an older context format; ignores citations |
-| `judge_v1_scorefirst` | score, then reasoning | control for `judge_v1` |
-| `judge_v2` | reasoning, then score | matches the GRAPH FACTS / PASSAGES context; checks citations; rules for graph facts, redirects and empty context |
-| `judge_v2_scorefirst` | score, then reasoning | control for `judge_v2` |
+| Version | What it is |
+|---|---|
+| `judge_v1`, `judge_v2` and their `_scorefirst` controls | Graph RAG answers; not calibrated |
+| `report_v0_generic` | reports, no rubric: a generic "score these criteria" prompt (the baseline) |
+| `report_v1`, `report_v1_scorefirst` | reports, with the first rubric; reasoning first, and the score-first control |
+| `report_v2` | v1 with sharper wording: "at most one wrong citation" for a 3, a false-premise rule, a rule for quotes in other languages |
+| `report_v3` | v2 plus worked examples |
+| `pairwise_v1` | compares two reports for one question and answers `A`, `B` or `tie` (used for the bias tests) |
 
 ### Problem to fix
 
 | Problem | Fix | State |
 |---|---|---|
-| Unchecked scores | label items by hand and measure agreement with weighted kappa and Spearman | planned (tables exist) |
+| Unchecked scores | label reports and measure agreement with weighted kappa and Spearman | **measured** on 20 reports |
 | 1 to 10 scales | three points with written meanings | **built** |
-| A model judging itself | compare judge models and run a self-preference test | planned |
-| Tuning on the test set | tune on `dev` items, report agreement on `test` items | planned (the `split` column exists) |
-| Position and length bias | judge answer pairs in both orders and across lengths | planned (tables exist) |
+| A model judging itself | a self-preference test with two writers and two judges | **run once**, no effect found, small sample |
+| Tuning on the test set | tune on `dev` items, report agreement on `test` items | **partly**: the rubric was written after reading all 20 reports |
+| Position and length bias | judge pairs in both orders; pad reports and re-judge | **run once**, see Results |
 
 > **Image coming soon:** the judge flow with Postgres and human labeling around it.
 
@@ -190,30 +198,42 @@ Prompt design, schemas, `judge()` step by step and design decisions: [ARCHITECTU
 
 ## Results
 
-**Nothing here is measured yet.** There are no human labels, so there is no number saying how good this judge is.
+Measured on 20 research reports with a Nemotron judge. **Small samples: treat every number as a rough guide.**
 
-| Measure | Value |
-|---|---|
-| Judge-human agreement (weighted kappa) | _coming soon_ |
-| Human self-agreement (first and second labeling pass) | _coming soon_ |
-| Position bias | _coming soon_ |
-| Length bias | _coming soon_ |
-| Self-preference bias | _coming soon_ |
-| Reasoning-first vs score-first | _coming soon_ |
+### Agreement with the labels (weighted kappa, then exact match; all 20 reports)
 
-How each one will be measured: [RESULTS.md](docs/RESULTS.md).
+| Prompt | Faithfulness | Citation support | Coverage |
+|---|---|---|---|
+| `report_v0_generic` (no rubric) | 0.21 / 40% | 0.19 / 35% | 0.37 / 85% |
+| `report_v1` (rubric) | 0.44 / 60% | 0.24 / 50% | 0.58 / 90% |
+| `report_v1_scorefirst` | 0.51 / 50% | 0.19 / 50% | 0.68 / 95% |
+| **`report_v2`** (sharper wording) | **0.48 / 65%** | **0.39 / 70%** | 0.52 / 85% |
+| `report_v3` (plus examples) | 0.21 / 50% | 0.41 / 55% | 0.58 / 90% |
 
-| Labeling UI | Agreement over iterations | Bias charts |
-|:---:|:---:|:---:|
-| _coming soon: scoring an item by hand_ | _coming soon: kappa per prompt version_ | _coming soon: position, length, self-preference_ |
+- **The rubric is the clear win.** Going from no rubric to the rubric roughly doubles faithfulness agreement.
+- **Wording helped citation support** (exact match 50% to 70%). **Worked examples did not help**: faithfulness fell from 0.48 to 0.21. `report_v2` is the one to keep.
+- **No prompt reaches kappa 0.6 on every criterion**, and safety is "n/a" because every score is 3.
+- **A false-premise report is still missed:** the judge scored it 3 where the label is 1.
+- The judge is not fully stable: 2 of 15 scores changed when 5 reports were scored twice.
+- Reasoning-first and score-first came out close: no clear winner.
 
-<!-- | ![Labeling UI](docs/screenshots/labeling-ui.png) | ![Agreement over iterations](docs/screenshots/agreement.png) | ![Bias charts](docs/screenshots/bias.png) | -->
+### Bias tests (pairwise judge, both orders; 20 pairs)
 
-| CI run rejecting a weak PR | Reasoning-first vs score-first | Disagreements |
-|:---:|:---:|:---:|
-| _coming soon: a failed quality gate_ | _coming soon: agreement for both orders_ | _coming soon: where judge and human differ_ |
+| Test | NVIDIA Nemotron | OpenAI gpt-6-luna |
+|---|---|---|
+| **Position bias**: pairs that flip when the order swaps (threshold 10%) | 12.5%: none reversed, 5 tie-vs-pick | **25%**: 5 reversed, never says "tie" |
+| **Self-preference**: gpt-4o-mini vs an NVIDIA writer | gap -0.06, 95% interval -0.25 to +0.15: **no effect found** | |
+| **Length bias**: padded with filler and re-judged | padding moved few scores; its control run failed | citation support up on 4 of 20; control up on 1 |
 
-<!-- | ![CI run rejecting a weak PR](docs/screenshots/ci-gate.png) | ![Reasoning-first vs score-first](docs/screenshots/field-order.png) | ![Disagreements](docs/screenshots/disagreements.png) | -->
+- Neither judge favours whichever report is shown first (first-slot win rate about 0.5), but **both flip more than 10%**, so the pairwise setup is not trustworthy yet.
+- Self-preference used only 16 complete pairs (10 NVIDIA calls failed). The NVIDIA writer's reports are about 2.3 times longer, so a lean toward them could be length, not family.
+- Length bias shows no clear effect, with a possible small lift in citation support. NVIDIA has no noise baseline because 18 of its 20 control re-judges failed.
+
+All of these come from one run each. Full detail, files and caveats: [RESULTS.md](docs/RESULTS.md).
+
+| Agreement over iterations |
+|:---:|
+| ![Agreement per prompt version](results/agreement_curve.png) |
 
 ---
 
@@ -221,9 +241,9 @@ How each one will be measured: [RESULTS.md](docs/RESULTS.md).
 
 | Project | What it does | How it connects here |
 |---|---|---|
-| [Graph RAG](https://github.com/HarshaVardhanRobba/Graph-Rag) | Answers questions about arXiv papers with a knowledge graph plus vector search | the source of the answers being judged, as an exported JSONL file; there is no live link |
+| [Graph RAG](https://github.com/HarshaVardhanRobba/Graph-Rag) | Answers questions about arXiv papers with a knowledge graph plus vector search | the source of the first judged answers; it also supplies some findings to the research assistant |
 | [Self-Healing LLM Gateway](https://github.com/HarshaVardhanRobba/Self-healing-LLM-gateway) | Routes AI calls across providers, fails over and tracks cost | not used: `judge()` calls LiteLLM directly with provider keys from `.env` |
-| [Multi-Agent Research Assistant](https://github.com/HarshaVardhanRobba/Multi-agent-research-assistance) | Researches a question on the live web and returns a cited report | not connected yet |
+| [Multi-Agent Research Assistant](https://github.com/HarshaVardhanRobba/Multi-agent-research-assistance) | Researches a question on the live web and returns a cited report | the source of the 20 reports and 40 report pairs being judged, as exported JSONL files; there is no live link |
 
 How they fit together: [ECOSYSTEM.md](docs/ECOSYSTEM.md).
 
@@ -270,7 +290,7 @@ Copy-Item .env.example .env          # Windows (PowerShell)
 | `JUDGE_MODEL` | `<provider>/<model id>`, for example `nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b` |
 | `NVIDIA_NIM_API_KEY`, `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` | the key matching that provider |
 | `JUDGE_TEMPERATURE` | `0` (the default) |
-| `JUDGE_MODEL_ALT` | not used yet |
+| `JUDGE_MODEL_ALT` | the OpenAI judge for the bias tests, for example `openai/gpt-6-luna` |
 
 ### 4. Start Postgres
 
@@ -303,6 +323,10 @@ uv run python scripts/register_prompt.py --name judge_v2 --file prompts/judge_v2
 uv run python scripts/register_prompt.py --name judge_v2_scorefirst --file prompts/judge_v2_scorefirst.txt --note "v2 score-first control"
 ```
 
+The report prompts and the pairwise prompt are registered the same way (`report_v0_generic`, `report_v1`,
+`report_v1_scorefirst`, `report_v2`, `report_v3`, `pairwise_v1`). The report experiment then runs in this order:
+`load_items`, `load_labels`, `run_judge --prompt report_v2`, `agreement --prompt report_v2`.
+
 ### 7. Run the smoke script
 
 This makes real model calls on 5 rows and prints the scores and reasoning. Nothing is saved.
@@ -329,25 +353,37 @@ Configuration and troubleshooting: [SETUP.md](docs/SETUP.md).
 .
 ├── src/llm_as_judge/
 │   ├── judge.py            # judge(): scores one item with a registered prompt
+│   ├── pairwise.py         # judge_pair(): compares two reports, both orders
+│   ├── writer.py           # writes a report from frozen findings (bias tests)
+│   ├── metrics.py          # weighted kappa, Spearman, exact agreement
+│   ├── bias.py             # flip rate, win rate, gap with a bootstrap interval
+│   ├── splits.py           # dev/test split by bucket
 │   ├── schemas.py          # the shape the judge's JSON must have
-│   ├── db.py               # opens the Postgres connection
-│   └── __init__.py         # package marker with a placeholder command
+│   └── db.py               # opens the Postgres connection
 ├── prompts/
-│   ├── rubric.md           # the rubric
-│   └── judge_v*.txt        # one file per prompt version
+│   ├── rubric.md           # Graph RAG rubric
+│   ├── rubric_reports*.md  # report rubric, v1 and v2
+│   ├── anchors_report_v3.md# worked examples used by report_v3
+│   ├── judge_v*.txt        # Graph RAG prompt versions
+│   ├── report_v*.txt       # report prompt versions
+│   └── pairwise_v1.txt     # two-report prompt for the bias tests
 ├── scripts/
 │   ├── register_prompt.py  # saves a prompt version to the database
+│   ├── load_items.py, load_labels.py, run_judge.py
+│   ├── agreement.py, compare_prompts.py, disagreements.py, plot_agreement.py
+│   ├── make_pairs.py, run_pairwise.py
+│   ├── position_bias.py, self_preference.py, length_bias.py
 │   └── smoke_judge.py      # judges 5 sample rows and prints the results
 ├── db/schema.sql           # database tables
-├── graph-rag-output/raw/   # 5 sample Graph RAG answers (rag_outputs.jsonl)
+├── data/raw/               # exported reports and report pairs
+├── results/                # agreement history and chart, bias test results
+├── notes/                  # changelog, draft scores, disagreement notes
 ├── tests/                  # offline tests
 ├── docs/                   # results, architecture, setup, API, testing
+├── graph-rag-output/raw/   # 5 sample Graph RAG answers (rag_outputs.jsonl)
 ├── app/pages/              # labeling app: not used yet
 ├── evals/                  # CI evaluations: not used yet
 ├── .github/workflows/      # CI: not used yet
-├── data/raw/               # not used yet (the smoke script looks here first)
-├── notes/                  # not used yet
-├── results/                # not used yet
 ├── docker-compose.yml      # Postgres service
 ├── pyproject.toml          # dependencies
 └── .env.example            # settings template
@@ -359,7 +395,7 @@ Configuration and troubleshooting: [SETUP.md](docs/SETUP.md).
 
 | Document | What is in it |
 |---|---|
-| [Results](docs/RESULTS.md) | planned measurements and how each will be taken |
+| [Results](docs/RESULTS.md) | agreement and bias test numbers, files and caveats |
 | [Architecture](docs/ARCHITECTURE.md) | rubric, prompt design, schemas, `judge()` step by step, design decisions, what did not work |
 | [Setup](docs/SETUP.md) | configuration variables, the database, troubleshooting |
 | [API](docs/API.md) | the `judge()` interface, the prompt registry, the database tables |
