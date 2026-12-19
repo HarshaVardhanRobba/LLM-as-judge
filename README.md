@@ -39,11 +39,7 @@
 
 </div>
 
-> **In one line:** a cited research report from the Multi-Agent Research Assistant goes into a rubric prompt, a judge
-> model returns a score and its reasoning for each criterion, and those scores are compared against labels for the same
-> reports. Three bias tests then check whether the judge can be trusted.
-
-> **Demo video coming soon:** from a Graph RAG answer to judge scores, then the comparison with human labels.
+> **Demo video coming soon:** from a research report to judge scores, then the comparison with the labels.
 
 <!-- [![Demo](docs/screenshots/demo-thumbnail.png)](https://www.youtube.com/watch?v=VIDEO_ID) -->
 
@@ -146,9 +142,33 @@ flowchart LR
     H[labels] --> C
 ```
 
-Solid lines work today. The research reports are exported from the Multi-Agent Research Assistant into a JSONL file,
-loaded as items, judged by `run_judge.py`, and compared with the labels by `agreement.py`. There is no live link
-between the two projects.
+The research reports are exported from the Multi-Agent Research Assistant into a JSONL file, loaded as items, judged by
+`run_judge.py`, and compared with the labels by `agreement.py`. There is no live link between the two projects.
+
+Three bias tests then check whether the judge can be trusted. Reports are written again from the same frozen findings,
+so only the Writer changes:
+
+```mermaid
+flowchart LR
+    F[frozen findings] --> W1[Writer prompt a, gpt-4o-mini]
+    F --> W2[Writer prompt b, gpt-4o-mini]
+    F --> W3[Writer prompt a, NVIDIA model]
+    W1 --> PP[position pairs]
+    W2 --> PP
+    W1 --> SP[self-preference pairs]
+    W3 --> SP
+    PP --> PJ["judge_pair(): order AB and BA"]
+    SP --> PJ
+    PJ --> R[flip rate and win-rate gap]
+    L[labeled reports] --> LB[pad with filler, re-judge]
+    LB --> R2[how many scores move]
+```
+
+| Bias | How it is tested |
+|---|---|
+| **Position** | each pair is judged in both orders; a flip means the verdict follows the order, not the report |
+| **Self-preference** | gpt-4o-mini and an NVIDIA model write from the same findings; an OpenAI judge and an NVIDIA judge compare them; the gap in win rate shows whether a judge favours its own family |
+| **Length** | reports are padded with filler that adds no facts, then re-judged; scores that rise show the judge rewards volume |
 
 ### The rubric
 
