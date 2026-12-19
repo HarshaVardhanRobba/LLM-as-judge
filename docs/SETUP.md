@@ -23,7 +23,7 @@ The numbered steps, with Windows, Linux and macOS commands, are in the
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `NVIDIA_NIM_API_KEY` | LiteLLM | set the one that matches the provider in `JUDGE_MODEL` |
 | `JUDGE_MODEL` | `judge()` | LiteLLM model string, `<provider>/<model id>`. The prefix picks the provider and its key |
 | `JUDGE_TEMPERATURE` | `judge()` | default 0 |
-| `JUDGE_MODEL_ALT` | not used yet | second judge model for later comparisons |
+| `JUDGE_MODEL_ALT` | `scripts/run_phase4.sh` | the OpenAI judge for the bias tests, for example `openai/gpt-6-luna`. Only models your key can use work: `gpt-6.2-luna` does not exist, `gpt-6-luna` does |
 
 ## Database
 
@@ -49,6 +49,23 @@ uv run python -c "from llm_as_judge.db import get_conn; print(get_conn().execute
 
 This prints `(1,)`.
 
+## Running the experiments
+
+After the database is up, the schema is loaded and the prompts are registered (see the README):
+
+```bash
+# calibration on the 20 reports
+uv run python -m scripts.load_items && uv run python -m scripts.load_labels
+uv run python -m scripts.run_judge --prompt report_v2
+uv run python -m scripts.agreement --prompt report_v2
+
+# bias tests: builds the pairs, then runs every judge pass and every result script
+bash scripts/run_phase4.sh
+```
+
+`run_phase4.sh` makes hundreds of model calls and, with a slow provider, took more than an hour. The NVIDIA calls are the
+slow part. `run_pairwise.py` skips verdicts that already exist, so it can be run again after a crash.
+
 ## Troubleshooting
 
 | Message | Cause | Fix |
@@ -58,3 +75,6 @@ This prints `(1,)`.
 | `Prompt version '...' is not registered` | the prompt is not in this database | register it with `scripts/register_prompt.py` |
 | `... is already registered with a different body` | the file changed after registration | register the new text under a new name |
 | `DATABASE_URL is not set` | no `.env`, or the line is missing | copy `.env.example` to `.env` |
+| `Incorrect API key provided` (OpenAI) | the key in `.env` is wrong or expired | put a valid `OPENAI_API_KEY` in `.env` |
+| `The model ... does not exist or you do not have access to it` | the model name is wrong for your key | list the models your key can use, then change `JUDGE_MODEL_ALT` |
+| `Nvidia_nimException - Connection error` | a long NVIDIA call was dropped | the call fails and is not retried by the pairwise runner; run the script again, it skips finished calls |

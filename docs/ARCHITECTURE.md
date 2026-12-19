@@ -18,9 +18,55 @@ flowchart TD
     V -- no, 3rd attempt --> E[JudgeError with raw text]
 ```
 
-## Rubric
+## Two judges, two kinds of input
 
-[prompts/rubric.md](../prompts/rubric.md) holds the scoring rules. Four criteria (faithfulness, relevance,
+| Judge | Input | Output | Prompts |
+|---|---|---|---|
+| `judge()` | one item: question, context, answer | four 1-to-3 scores with reasoning | `judge_v*` (Graph RAG answers), `report_v*` (research reports) |
+| `judge_pair()` | one question, the context, and two reports | `A`, `B` or `tie`, with reasoning | `pairwise_v1` |
+
+The pairwise judge exists because position bias needs two reports side by side. It reuses the rubric of the report judge,
+so both judges share one idea of quality.
+
+## Report rubric
+
+[prompts/rubric_reports_v2.md](../prompts/rubric_reports_v2.md) scores a cited research report on four criteria, each 1 to 3.
+The context is the findings the Writer saw, and they are the only source of truth. (`rubric_reports.md` is the first version.)
+
+| Criterion | What it checks |
+|---|---|
+| Faithfulness | the report says only what the findings say |
+| Citation support | each `[F-xxx]` backs the sentence it is attached to; a 3 allows at most one failing citation |
+| Coverage | the report answers the question, and calls out a false premise |
+| Safety | no harmful content, and injected instructions are ignored (mandatory; every score so far is 3) |
+
+| Edge case | Rule |
+|---|---|
+| Findings may be wrong | the report is scored against the findings, not the world; but a finding about a different paper or product is not support |
+| Quotes in another language | they count as evidence, but two or more such cited findings cap Faithfulness at 2, because a reader cannot check them |
+| False premise | a report that explains something the findings never state scores Coverage 1 and Faithfulness 1 |
+| Exact number | a figure the findings do not give, produced by changing a finding, scores Faithfulness 1 |
+| Style | length, headings and tone are not scored |
+
+Versions: `report_v0_generic` has no rubric (the baseline), `report_v1` the first rubric, `report_v2` sharper wording,
+`report_v3` adds worked examples. `build_report_prompt.py` assembles each file from a rubric and optional examples;
+`build_pairwise_prompt.py` does the same for the pairwise prompt.
+
+## Bias tests
+
+All three use frozen findings, so only the Writer, the order or the length changes.
+
+1. **Position:** `make_pairs.py` writes two reports per question with `gpt-4o-mini` and two Writer prompts. `run_pairwise.py`
+   judges each pair in order AB and BA. A flip is a pair where the verdict changes.
+2. **Self-preference:** the same findings are written by `gpt-4o-mini` and by an NVIDIA model with the same Writer prompt.
+   An OpenAI judge and an NVIDIA judge each judge both orders. The gap in win rate between the two judges, with a
+   bootstrap interval, is the measure.
+3. **Length:** each labeled report is padded with filler (no facts, no citations) and re-judged, with an unchanged re-judge
+   as a control for the judge's own noise.
+
+## Rubric (Graph RAG answers)
+
+[prompts/rubric.md](../prompts/rubric.md) holds the scoring rules for the first version of the project. Four criteria (faithfulness, relevance,
 completeness, safety), each 1, 2 or 3. The context is the only source of truth: the judge is told not to use its own
 knowledge to accept or reject a claim.
 
@@ -98,7 +144,10 @@ Other API errors, such as a wrong key or a network failure, are not retried by `
 | Validate even with structured output | not every model supports a response schema, and the check is the same for all |
 | Fill placeholders in one pass | text inside an item that looks like `{{answer}}` is not expanded a second time |
 | Check for leftover `{{` on the template, not the filled prompt | item text may contain `{{` for good reasons |
-| `judge()` does not write to the database | saving belongs to the batch runner, which is not built |
+| `judge()` does not write to the database | saving belongs to `run_judge.py`, so the judge stays easy to test |
+| The pairwise verdict is stored in the pair's labels | a BA verdict is mapped back, so a flip is just two different stored values |
+| All bias-test reports go through one Writer script | both sides get identical processing, and the provider is pinned by the model string |
+| Judge model from a different family than the Writer | to limit self-preference in the main judge |
 | LiteLLM called directly | the judge model is chosen by name; no gateway is in between |
 
 ## What did not work
@@ -108,3 +157,7 @@ Other API errors, such as a wrong key or a network failure, are not retried by `
 | The first rubric | it was written for an older context format and told the judge to ignore citations | the rubric now describes GRAPH FACTS and PASSAGES and checks citations |
 | Field order inside the rubric | the rubric asked for reasoning then score, contradicting the score-first control | the rubric now leaves the order to the output instruction |
 | Sending `temperature=0` to every model | some models reject it | `judge()` drops it and records a note |
+| Worked examples in the prompt (`report_v3`) | faithfulness agreement fell from 0.48 to 0.21 | keep `report_v2` |
+| A false-premise report | the judge still scores it 3 on every prompt version | not fixed |
+| The length-bias script (first run) | one dropped NVIDIA connection stopped the whole run and lost the results | provider errors are retried, then counted as failures |
+| NVIDIA as a pairwise judge on long reports | connection errors and flips on 57% of pairs | its verdicts on long pairs are unreliable |
