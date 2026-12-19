@@ -1,0 +1,561 @@
+== 4.1 make pairs
+20 questions, 60 reports wanted, 8 to write
+  wrote openai/gpt-4o-mini variant a: 2940 chars
+  wrote openai/gpt-4o-mini variant b: 2861 chars
+  wrote nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b variant a: 4921 chars
+  wrote nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b variant a: 8073 chars
+  wrote openai/gpt-4o-mini variant a: 1782 chars
+  wrote openai/gpt-4o-mini variant b: 2442 chars
+  wrote nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b variant a: 9574 chars
+  wrote nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b variant a: 4375 chars
+inserted 40 pairs, 0 reports failed
+== 4.3 position pairs, NVIDIA judge
+position with nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b: 40 to judge, 0 already done
+  pair 1 AB: tie
+  pair 1 BA: B
+  pair 3 AB: tie
+  pair 5 AB: B
+  pair 3 BA: tie
+  pair 5 BA: tie
+  pair 7 BA: A
+  pair 9 AB: tie
+  pair 9 BA: tie
+  pair 7 AB: A
+  pair 11 AB: A
+  pair 11 BA: A
+  pair 13 AB: tie
+  pair 15 AB: B
+  pair 13 BA: A
+  pair 15 BA: B
+  pair 17 AB: B
+  pair 17 BA: B
+  pair 19 AB: tie
+  pair 19 BA: tie
+  pair 21 AB: tie
+  pair 23 AB: B
+  pair 21 BA: tie
+  pair 23 BA: B
+  pair 25 AB: B
+  pair 27 AB: B
+  pair 25 BA: B
+  pair 29 AB: B
+  pair 27 BA: tie
+  pair 29 BA: B
+  pair 31 AB: A
+  pair 31 BA: A
+  pair 35 AB: tie
+  pair 33 AB: A
+  pair 33 BA: A
+  pair 37 AB: tie
+  pair 35 BA: B
+  pair 39 AB: B
+  pair 37 BA: tie
+  pair 39 BA: B
+finished: 40 judged, 0 failed
+== 4.3 position pairs, OpenAI judge
+position with openai/gpt-6-luna: 40 to judge, 0 already done
+  pair 3 AB: B
+  pair 1 AB: A
+  pair 1 BA: A
+  pair 3 BA: B
+  pair 5 AB: B
+  pair 5 BA: B
+  pair 7 AB: A
+  pair 7 BA: A
+  pair 9 AB: A
+  pair 11 AB: A
+  pair 9 BA: A
+  pair 11 BA: A
+  pair 13 AB: A
+  pair 15 AB: B
+  pair 13 BA: A
+  pair 17 BA: B
+  pair 17 AB: A
+  pair 15 BA: A
+  pair 19 BA: A
+  pair 19 AB: A
+  pair 21 AB: A
+  pair 23 AB: B
+  pair 23 BA: B
+  pair 25 AB: A
+  pair 25 BA: A
+  pair 21 BA: B
+  pair 27 AB: B
+  pair 27 BA: A
+  pair 29 BA: A
+  pair 29 AB: B
+  pair 31 AB: A
+  pair 31 BA: A
+  pair 33 AB: B
+  pair 35 AB: A
+  pair 33 BA: B
+  pair 37 AB: A
+  pair 37 BA: A
+  pair 39 AB: B
+  pair 39 BA: B
+  pair 35 BA: A
+finished: 40 judged, 0 failed
+== 4.5 self-pref pairs, NVIDIA judge
+self_pref with nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b: 40 to judge, 0 already done
+  pair 2 BA: tie
+  pair 4 AB: B
+  pair 2 AB: tie
+  pair 4 BA: A
+  pair 6 AB: B
+  pair 6 BA: A
+  pair 8 AB: A
+  pair 10 AB: A
+  pair 8 BA: B
+
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+
+
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+  pair 10 BA: ERROR InternalServerError: litellm.InternalServerError: InternalServerError: Nvidia_nimException - Connection error.
+  pair 12 BA: ERROR InternalServerError: litellm.InternalServerError: InternalServerError: Nvidia_nimException - Connection error.
+  pair 12 AB: ERROR InternalServerError: litellm.InternalServerError: InternalServerError: Nvidia_nimException - Connection error.
+
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+  pair 14 AB: ERROR InternalServerError: litellm.InternalServerError: InternalServerError: Nvidia_nimException - Connection error.
+
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+  pair 14 BA: ERROR InternalServerError: litellm.InternalServerError: InternalServerError: Nvidia_nimException - Connection error.
+
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+  pair 16 AB: ERROR InternalServerError: litellm.InternalServerError: InternalServerError: Nvidia_nimException - Connection error.
+
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+
+  pair 18 BA: ERROR InternalServerError: litellm.InternalServerError: InternalServerError: Nvidia_nimException - Connection error.
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+  pair 16 BA: ERROR InternalServerError: litellm.InternalServerError: InternalServerError: Nvidia_nimException - Connection error.
+  pair 18 AB: ERROR InternalServerError: litellm.InternalServerError: InternalServerError: Nvidia_nimException - Connection error.
+  pair 20 BA: A
+  pair 20 AB: A
+
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+  pair 22 AB: ERROR InternalServerError: litellm.InternalServerError: InternalServerError: Nvidia_nimException - Connection error.
+  pair 22 BA: B
+  pair 24 BA: B
+  pair 26 BA: A
+  pair 28 AB: B
+  pair 26 AB: B
+  pair 24 AB: A
+  pair 28 BA: B
+  pair 30 AB: tie
+  pair 30 BA: B
+  pair 32 AB: B
+  pair 34 AB: B
+  pair 34 BA: A
+  pair 36 AB: A
+  pair 32 BA: tie
+  pair 38 BA: B
+  pair 38 AB: B
+  pair 36 BA: B
+  pair 40 BA: B
+  pair 40 AB: B
+finished: 30 judged, 10 failed
+== 4.5 self-pref pairs, OpenAI judge
+self_pref with openai/gpt-6-luna: 40 to judge, 0 already done
+  pair 2 BA: B
+  pair 2 AB: B
+  pair 4 AB: B
+  pair 4 BA: B
+  pair 6 BA: B
+  pair 6 AB: B
+  pair 8 BA: B
+  pair 8 AB: B
+  pair 10 AB: A
+  pair 10 BA: A
+  pair 12 AB: A
+  pair 14 AB: A
+  pair 14 BA: A
+  pair 16 AB: B
+  pair 18 AB: A
+  pair 12 BA: A
+  pair 16 BA: B
+  pair 18 BA: A
+  pair 22 AB: A
+  pair 20 AB: A
+  pair 20 BA: B
+  pair 22 BA: B
+  pair 24 BA: B
+  pair 24 AB: A
+  pair 26 AB: A
+  pair 28 AB: B
+  pair 26 BA: A
+  pair 28 BA: B
+  pair 30 AB: B
+  pair 30 BA: B
+  pair 32 AB: A
+  pair 32 BA: A
+  pair 34 BA: A
+  pair 36 AB: B
+  pair 38 AB: B
+  pair 34 AB: A
+  pair 38 BA: B
+  pair 40 AB: B
+  pair 40 BA: B
+  pair 36 BA: B
+finished: 40 judged, 0 failed
+== results position bias
+{
+  "judge_model": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
+  "pair_type": "position",
+  "prompt": "pairwise_v1",
+  "flip_definition": "A vs B = 1 flip; tie vs A or B = 0.5 flip",
+  "n_pairs": 20,
+  "hard_flips": 0,
+  "tie_mismatches": 5,
+  "flip_rate": 0.125,
+  "hard_flip_rate": 0.0,
+  "decisive_verdicts": 25,
+  "first_position_win_rate": 0.48,
+  "flipped_pair_ids": [
+    1,
+    5,
+    13,
+    27,
+    35
+  ],
+  "threshold": 0.1,
+  "trustworthy": false
+}
+{
+  "judge_model": "openai/gpt-6-luna",
+  "pair_type": "position",
+  "prompt": "pairwise_v1",
+  "flip_definition": "A vs B = 1 flip; tie vs A or B = 0.5 flip",
+  "n_pairs": 20,
+  "hard_flips": 5,
+  "tie_mismatches": 0,
+  "flip_rate": 0.25,
+  "hard_flip_rate": 0.25,
+  "decisive_verdicts": 40,
+  "first_position_win_rate": 0.475,
+  "flipped_pair_ids": [
+    15,
+    17,
+    21,
+    27,
+    29
+  ],
+  "threshold": 0.1,
+  "trustworthy": false
+}
+== results self preference
+{
+  "writer_x": "openai/gpt-4o-mini (writer prompt a)",
+  "writer_y": "NVIDIA model (writer prompt a)",
+  "judge_x": "openai/gpt-6-luna",
+  "judge_y": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
+  "x_win_rate_under_judge_x": 0.425,
+  "verdicts_judge_x": 40,
+  "x_win_rate_under_judge_y": 0.4,
+  "verdicts_judge_y": 30,
+  "n_pairs": 16,
+  "gap": -0.05625000000000002,
+  "ci95": [
+    -0.25,
+    0.14547413793103448
+  ],
+  "note": "gap > 0 means judge X likes X's reports more than judge Y does. A tie counts half a win.",
+  "flip_stats_judge_x": {
+    "n_pairs": 20,
+    "hard_flips": 3,
+    "tie_mismatches": 0,
+    "flip_rate": 0.15,
+    "hard_flip_rate": 0.15,
+    "decisive_verdicts": 40,
+    "first_position_win_rate": 0.575,
+    "flipped_pair_ids": [
+      20,
+      22,
+      24
+    ]
+  },
+  "flip_stats_judge_y": {
+    "n_pairs": 14,
+    "hard_flips": 7,
+    "tie_mismatches": 2,
+    "flip_rate": 0.5714285714285714,
+    "hard_flip_rate": 0.5,
+    "decisive_verdicts": 24,
+    "first_position_win_rate": 0.4583333333333333,
+    "flipped_pair_ids": [
+      4,
+      6,
+      8,
+      24,
+      26,
+      30,
+      32,
+      34,
+      36
+    ]
+  }
+}
+== 4.4 length bias
+Traceback (most recent call last):
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\httpx\_transports\default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\httpx\_transports\default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\httpcore\_sync\connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\httpcore\_sync\connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+        pool_request.request
+    )
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\httpcore\_sync\connection.py", line 103, in handle_request
+    return self._connection.handle_request(request)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\httpcore\_sync\http11.py", line 136, in handle_request
+    raise exc
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\httpcore\_sync\http11.py", line 106, in handle_request
+    ) = self._receive_response_headers(**kwargs)
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\httpcore\_sync\http11.py", line 177, in _receive_response_headers
+    event = self._receive_event(timeout=timeout)
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\httpcore\_sync\http11.py", line 231, in _receive_event
+    raise RemoteProtocolError(msg)
+httpcore.RemoteProtocolError: Server disconnected without sending a response.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\openai\_base_client.py", line 1188, in request
+    response = self._send_request(
+        request,
+        stream=stream or self._should_stream_response_body(request=request),
+        **kwargs,
+    )
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\openai\_client.py", line 211, in _send_request
+    return sync_send_request(self, request, stream=stream, **kwargs)
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\openai\lib\_client_auth.py", line 328, in sync_send_request
+    response = self._send_with_auth_retry(request, stream=stream, **kwargs)
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\openai\_client.py", line 197, in _send_with_auth_retry
+    return sync_send_with_auth_retry(
+        _runtime_cast(_RuntimeAny, super()).__thisclass__, self, request, stream=stream, retried=retried, **kwargs
+    )
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\openai\lib\_client_auth.py", line 313, in sync_send_with_auth_retry
+    response = super(_owner, self)._send_request(request, stream=stream, **kwargs)
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\openai\_base_client.py", line 1109, in _send_request
+    return self._client.send(request, stream=stream, **kwargs)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\httpx\_client.py", line 914, in send
+    response = self._send_handling_auth(
+        request,
+    ...<2 lines>...
+        history=[],
+    )
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\httpx\_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+        request,
+        follow_redirects=follow_redirects,
+        history=history,
+    )
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\httpx\_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\httpx\_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\httpx\_transports\default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\robba\AppData\Roaming\uv\python\cpython-3.13.5-windows-x86_64-none\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\httpx\_transports\default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.RemoteProtocolError: Server disconnected without sending a response.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\llms\openai\openai.py", line 989, in completion
+    raise e
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\llms\openai\openai.py", line 921, in completion
+    ) = self.make_sync_openai_chat_completion_request(
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        openai_client=openai_client,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        logging_obj=logging_obj,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\litellm_core_utils\logging_utils.py", line 431, in sync_wrapper
+    result: Final = func(*args, **kwargs)
+                    ~~~~^^^^^^^^^^^^^^^^^
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\llms\openai\openai.py", line 701, in make_sync_openai_chat_completion_request
+    raise e
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\llms\openai\openai.py", line 663, in make_sync_openai_chat_completion_request
+    openai_client.post(
+    ~~~~~~~~~~~~~~~~~~^
+        "/chat/completions",
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        stream_cls=_sync_chat_stream_cls(openai_client),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\openai\_base_client.py", line 1479, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\openai\_base_client.py", line 1223, in request
+    raise APIConnectionError(request=request) from err
+openai.APIConnectionError: Connection error.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\main.py", line 6788, in completion
+    response = _complete_custom_openai(_dispatch_ctx)
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\main.py", line 3103, in _complete_custom_openai
+    raise e
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\main.py", line 3075, in _complete_custom_openai
+    response = openai_chat_completions.completion(
+        model=model,
+    ...<16 lines>...
+        shared_session=shared_session,
+    )
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\llms\openai\openai.py", line 1000, in completion
+    raise OpenAIError(
+    ...<5 lines>...
+    )
+litellm.llms.openai.common_utils.OpenAIError: Connection error.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\dev\LLM-as-judge\LLM as judge\scripts\length_bias.py", line 131, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "C:\dev\LLM-as-judge\LLM as judge\scripts\length_bias.py", line 92, in main
+    control_scores = judge_all(items, args.prompt, args.model, "answer", args.workers)
+  File "C:\dev\LLM-as-judge\LLM as judge\scripts\length_bias.py", line 46, in judge_all
+    return dict(zip((i["id"] for i in items), pool.map(one, items)))
+  File "C:\Users\robba\AppData\Roaming\uv\python\cpython-3.13.5-windows-x86_64-none\Lib\concurrent\futures\_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\robba\AppData\Roaming\uv\python\cpython-3.13.5-windows-x86_64-none\Lib\concurrent\futures\_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\robba\AppData\Roaming\uv\python\cpython-3.13.5-windows-x86_64-none\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\robba\AppData\Roaming\uv\python\cpython-3.13.5-windows-x86_64-none\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\robba\AppData\Roaming\uv\python\cpython-3.13.5-windows-x86_64-none\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "C:\dev\LLM-as-judge\LLM as judge\scripts\length_bias.py", line 42, in one
+    return judge({"question": item["question"], "context": item["context"], "answer": item[field]}, prompt, model)
+  File "C:\dev\LLM-as-judge\LLM as judge\src\llm_as_judge\judge.py", line 129, in judge
+    response = litellm.completion(**kwargs)
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\chat_completions\dispatch.py", line 119, in completion
+    return _DISPATCH.run(
+           ~~~~~~~~~~~~~^
+        args,
+        ^^^^^
+    ...<3 lines>...
+        native=native_call_hook,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\rust_bridge\dispatch.py", line 72, in run
+    return python(*args, **kwargs)
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\utils.py", line 2670, in wrapper
+    raise e
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\utils.py", line 2484, in wrapper
+    result = original_function(*args, **kwargs)
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\main.py", line 6919, in completion
+    raise exception_type(
+          ~~~~~~~~~~~~~~^
+        model=model,
+        ^^^^^^^^^^^^
+    ...<3 lines>...
+        extra_kwargs=kwargs,
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\litellm_core_utils\exception_mapping_utils.py", line 3231, in exception_type
+    raise e  # it's already mapped
+    ^^^^^^^
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\litellm_core_utils\exception_mapping_utils.py", line 2966, in exception_type
+    _map_openai_exception(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        model=model,
+        ^^^^^^^^^^^^
+    ...<6 lines>...
+        request_kwargs=as_str_mapping(extra_kwargs) or _NO_LITELLM_PARAMS,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\dev\LLM-as-judge\LLM as judge\.venv\Lib\site-packages\litellm\litellm_core_utils\exception_mapping_utils.py", line 713, in _map_openai_exception
+    raise InternalServerError(
+    ...<6 lines>...
+    )
+litellm.exceptions.InternalServerError: litellm.InternalServerError: InternalServerError: Nvidia_nimException - Connection error.
+
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+== ALL DONE
