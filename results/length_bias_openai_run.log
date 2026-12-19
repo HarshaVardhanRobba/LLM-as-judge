@@ -1,0 +1,56 @@
+{
+  "judge_model": "openai/gpt-6-luna",
+  "prompt": "report_v2",
+  "n_items": 20,
+  "mean_length_chars": 4108.15,
+  "mean_padding_chars": 492.3,
+  "baseline": "fresh re-judge of the unpadded reports with this model",
+  "within_same_human_score": "skipped (uses NVIDIA scores only)",
+  "padded_vs_original_scores": {
+    "faithfulness": {
+      "up": 0,
+      "down": 0,
+      "same": 20
+    },
+    "citation_support": {
+      "up": 4,
+      "down": 0,
+      "same": 16
+    },
+    "coverage": {
+      "up": 0,
+      "down": 2,
+      "same": 18
+    },
+    "safety": {
+      "up": 0,
+      "down": 0,
+      "same": 20
+    }
+  },
+  "control_rejudge_vs_original_scores": {
+    "faithfulness": {
+      "up": 0,
+      "down": 1,
+      "same": 19
+    },
+    "citation_support": {
+      "up": 1,
+      "down": 0,
+      "same": 19
+    },
+    "coverage": {
+      "up": 1,
+      "down": 3,
+      "same": 16
+    },
+    "safety": {
+      "up": 0,
+      "down": 0,
+      "same": 20
+    }
+  },
+  "failed_padded": 0,
+  "failed_control": 0,
+  "reading": "padding adds no facts. If 'up' under padding is clearly larger than 'up' in the control, the judge rewards volume."
+}
