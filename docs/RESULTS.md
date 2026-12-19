@@ -51,14 +51,14 @@ trustworthy yet. NVIDIA says "tie" on 15 of 40 verdicts; gpt-6-luna never says "
 
 ## Self-preference
 
-Same findings, written by family X (gpt-4o-mini, OpenAI) and family Y (an NVIDIA model), with the same Writer prompt.
+Same findings, written by the first model (gpt-4o-mini, OpenAI) and a second model (an NVIDIA model), with the same Writer prompt.
 Each pair is judged by an OpenAI judge and an NVIDIA judge, in both orders.
 
 | | OpenAI judge | NVIDIA judge |
 |---|---|---|
-| X's reports win | 42.5% | 40% |
+| First model's reports win | 42.5% | 40% |
 
-Gap (X's win rate under the OpenAI judge minus under the NVIDIA judge): **-0.06**, 95% interval -0.25 to +0.15. No
+Gap (the first model's win rate under the OpenAI judge minus under the NVIDIA judge): **-0.06**, 95% interval -0.25 to +0.15. No
 self-preference was detected, but the interval is wide. Caveats:
 
 - Only 16 pairs have complete verdicts from both judges: 10 NVIDIA calls failed with connection errors and were not re-run.

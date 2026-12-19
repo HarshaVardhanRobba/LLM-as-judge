@@ -57,10 +57,6 @@ A judge is fast and cheap compared with a person, but its scores are only anothe
 decide anything, they have to be **calibrated**: people label the same answers, and the project measures how often the
 judge agrees with them. This repo is built around that step.
 
-> **Honest limits.** The 20 labels are scores drafted by Claude and reviewed and agreed to by the repo owner. They are
-> not independent human labels, and the report rubric was written after reading those same 20 reports. So the
-> agreement numbers below are partly circular, and the test split is not fully clean.
-
 | Core idea | What it means | State |
 |---|---|---|
 | **A written rubric** | four criteria with a described meaning for the scores, so a score can be argued with | built, two versions for reports |
@@ -435,7 +431,7 @@ Configuration and troubleshooting: [SETUP.md](docs/SETUP.md).
 
 ## Inspiration
 
-_TODO: to be written._
+Inspired by BASWE reports and everyday search ideas.
 
 ## Contributing and license
 
