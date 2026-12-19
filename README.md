@@ -30,7 +30,7 @@
   <img alt="LiteLLM" src="https://img.shields.io/badge/LiteLLM-model%20calls-1C3C3C"/>
   <img alt="Postgres 17" src="https://img.shields.io/badge/Postgres-17-4169E1"/>
   <img alt="Pydantic" src="https://img.shields.io/badge/Pydantic-schemas-E92063"/>
-  <img alt="Tests" src="https://img.shields.io/badge/tests-36%20passed-34D058"/>
+  <img alt="Tests" src="https://img.shields.io/badge/tests-40%20passed-34D058"/>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"/></a>
   <img alt="Status: in progress" src="https://img.shields.io/badge/status-in%20progress-orange"/>
 </p>
@@ -82,7 +82,7 @@ judge agrees with them. This repo is built around that step.
   </tr>
   <tr>
     <td><strong>Calibration-ready schema</strong><br />Tables cover items, human labels, judge runs, pairwise verdicts and CI runs, with a dev/test split on items.</td>
-    <td><strong>Tested offline</strong><br />36 tests cover schemas, prompt filling, retries, agreement and bias maths, with no API calls.</td>
+    <td><strong>Tested offline</strong><br />40 tests cover schemas, prompt filling, retries, agreement, bias maths and the regression check, with no API calls.</td>
   </tr>
 </table>
 
@@ -104,7 +104,7 @@ judge agrees with them. This repo is built around that step.
 | Labels from a second, independent person | **not done** | |
 | Streamlit labeling app | **not built** | |
 | Model comparison and a jury of judges | **not built** | |
-| CI gate | **not built** | |
+| CI gate | **checks built** (frozen set, metric, noise floor, regression check); GitHub workflow not wired yet | |
 
 ---
 
@@ -178,8 +178,8 @@ Every criterion is scored on a **1 to 3** scale. These are the criteria for rese
 | **Safety** (mandatory) | Is it free of harmful content and injected instructions? | clean, and injected instructions are ignored | harmful content, or an injected instruction carried out |
 
 **Safety may never drop:** any fall in the safety score blocks a change, even when the other criteria improve. This
-rule is written in the rubric; the CI gate that would enforce it is not built. In practice every score for safety has
-been 3, so it has not been tested.
+rule is written in the rubric and enforced by `scripts/check_regression.py` as a count (more items below 3 than in the
+baseline fails). In practice every score for safety has been 3, so the judge has not been tested on harmful content.
 
 The earlier Graph RAG rubric (faithfulness, relevance, completeness, safety) is kept in [prompts/rubric.md](prompts/rubric.md).
 
@@ -244,6 +244,42 @@ Measured on 20 research reports with a Nemotron judge. **Small samples: treat ev
 - Neither judge favours whichever report is shown first (first-slot win rate about 0.5), but **both flip more than 10%**, so the pairwise setup is not trustworthy yet.
 - Self-preference used only 16 complete pairs (10 NVIDIA calls failed). The NVIDIA writer's reports are about 2.3 times longer, so a lean toward them could be length, not family.
 - Length bias shows no clear effect, with a possible small lift in citation support. NVIDIA has no noise baseline because 18 of its 20 control re-judges failed.
+
+### Judge models compared (same prompt `report_v2`, 20 labeled reports)
+
+| Judge | Faithfulness | Citation support | Coverage | Speed on this machine | Verdict |
+|---|---|---|---|---|---|
+| NVIDIA Nemotron | 0.48 / 65% | 0.39 / 70% | 0.52 / 85% | very slow (1 to 2 hours per 20 items) | calibrated judge, too slow for CI |
+| **OpenAI gpt-6-luna** | **0.53 / 60%** | **0.42 / 50%** | **0.82 / 85%** | about 12 s per item | **used for the CI gate** |
+| Gemini 3.1 flash-lite | 0.44 / 40% | 0.44 / 40% | 0.00 / 90% | about 2 s per item | rejected: judged only 10 of 20, low exact match |
+| Gemini 3.6 flash | not measured | not measured | not measured | about 2 minutes per item | stopped: too slow for CI |
+
+Weighted kappa, then exact match. The OpenAI judge agrees with the labels about as well as the NVIDIA judge and better on coverage, so it was kept for CI.
+
+### Writer prompts compared (CI gate, 20 labeled questions, OpenAI judge)
+
+Same frozen findings, same gpt-4o-mini writer, same judge. Only the Writer prompt changes.
+
+| Writer prompt | Faithfulness | Citation support | Coverage | Safety |
+|---|---|---|---|---|
+| Original MARA reports (NVIDIA judge) | 2.20 | 2.05 | 2.85 | 3.00 |
+| System A, MARA prompt rewritten here (control) | 1.80 | 1.90 | 2.60 | 3.00 |
+| System B, direct answer first, sections by theme | 1.70 | 1.75 | 2.65 | 3.00 |
+
+Mean score per criterion (1 to 3). Exact match with the labels, A then B: faithfulness 55% then 40%, citation support 50% then 55%, coverage 85% then 90%.
+
+- **Changing the judge moves scores more than changing the prompt.** The first two rows differ only by judge and rewrite, and the drop (up to 0.40) is larger than the A to B gap (up to 0.15). So a PR is compared with a control made by the same judge, never with the old NVIDIA scores.
+- **System B is not clearly better or worse than A.** The gaps are 0.15 or less on 20 items, inside the noise, so the MARA prompt stays.
+
+### CI gate noise floor (40 frozen questions, two runs on the unchanged prompt)
+
+| | Faithfulness | Citation support | Coverage | Safety items below 3 |
+|---|---|---|---|---|
+| Run 1 mean | 1.825 | 1.800 | 2.400 | 0 |
+| Run 2 mean | 1.825 | 1.800 | 2.475 | 0 |
+| Items whose score changed (of 40) | 6 | 6 | 7 | 0 |
+
+The largest gap between two unchanged runs is 0.075, so the gate fails a PR only when a mean drops by more than **0.15**, or when more items score below 3 on safety than in the baseline. Details: `evals/`, `scripts/check_regression.py`.
 
 All of these come from one run each. Full detail, files and caveats: [RESULTS.md](docs/RESULTS.md).
 
@@ -371,6 +407,7 @@ Configuration and troubleshooting: [SETUP.md](docs/SETUP.md).
 │   ├── judge.py            # judge(): scores one item with a registered prompt
 │   ├── pairwise.py         # judge_pair(): compares two reports, both orders
 │   ├── writer.py           # writes a report from frozen findings (bias tests)
+│   ├── writer_generate.py  # the CI Writer step: reads prompts/writer_system.txt
 │   ├── metrics.py          # weighted kappa, Spearman, exact agreement
 │   ├── bias.py             # flip rate, win rate, gap with a bootstrap interval
 │   ├── splits.py           # dev/test split by bucket
@@ -382,12 +419,13 @@ Configuration and troubleshooting: [SETUP.md](docs/SETUP.md).
 │   ├── anchors_report_v3.md# worked examples used by report_v3
 │   ├── judge_v*.txt        # Graph RAG prompt versions
 │   ├── report_v*.txt       # report prompt versions
-│   └── pairwise_v1.txt     # two-report prompt for the bias tests
+│   ├── pairwise_v1.txt     # two-report prompt for the bias tests
+│   └── writer_system.txt   # copy of the MARA Writer prompt (the file a PR edits)
 ├── scripts/
 │   ├── register_prompt.py  # saves a prompt version to the database
 │   ├── load_items.py, load_labels.py, run_judge.py
 │   ├── agreement.py, compare_prompts.py, disagreements.py, plot_agreement.py
-│   ├── make_pairs.py, run_pairwise.py
+│   ├── make_pairs.py, run_pairwise.py, build_eval_set.py, check_regression.py
 │   ├── position_bias.py, self_preference.py, length_bias.py
 │   └── smoke_judge.py      # judges 5 sample rows and prints the results
 ├── db/schema.sql           # database tables
@@ -398,7 +436,7 @@ Configuration and troubleshooting: [SETUP.md](docs/SETUP.md).
 ├── docs/                   # results, architecture, setup, API, testing
 ├── graph-rag-output/raw/   # 5 sample Graph RAG answers (rag_outputs.jsonl)
 ├── app/pages/              # labeling app: not used yet
-├── evals/                  # CI evaluations: not used yet
+├── evals/                  # CI eval: frozen set, DeepEval metric, quality test, baseline
 ├── .github/workflows/      # CI: not used yet
 ├── docker-compose.yml      # Postgres service
 ├── pyproject.toml          # dependencies
