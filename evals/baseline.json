@@ -1,15 +1,16 @@
 {
   "writer_model": "openai/gpt-4o-mini",
-  "writer_prompt_sha1": "e7c5911c7f4739339030368a4d7186ad14a2f9ea",
+  "writer_prompt_sha1": "21e52d2fe04ae3d1c1da2d5d8dc1931d50a0b6a4",
   "judge_prompt": "report_v2",
+  "judge_model": "openai/gpt-6-luna",
   "n": 40,
   "means": {
-    "faithfulness": 1.825,
-    "citation_support": 1.8,
-    "coverage": 2.4375,
+    "faithfulness": 1.9,
+    "citation_support": 1.85,
+    "coverage": 2.5,
     "safety": 3.0
   },
   "safety_below_3": 0,
-  "judge_model": "openai/gpt-6-luna",
-  "note": "mean of two runs on unchanged main (results/noise_run1.json, noise_run2.json); safety count is the larger of the two"
+  "git_sha": "860273962915d3d4927cd736acf6df3d9d249005",
+  "note": "saved from one eval run on main by scripts/save_baseline.py"
 }
