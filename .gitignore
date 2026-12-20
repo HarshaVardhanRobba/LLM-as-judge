@@ -16,3 +16,5 @@ graft/
 
 backups/
 !backups/.gitkeep
+.neon
+node_modules/
