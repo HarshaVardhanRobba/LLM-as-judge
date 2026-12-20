@@ -96,9 +96,10 @@ def _save_to_postgres(out: dict) -> int | None:
 
         with get_conn() as conn:
             run_id = conn.execute(
-                "INSERT INTO eval_runs (git_sha, branch, judge_prompt_version, rag_prompt_hash) "
-                "VALUES (%s, %s, %s, %s) RETURNING id",
-                (out["git_sha"] or "unknown", out["branch"], out["judge_prompt"], out["writer_prompt_sha1"]),
+                "INSERT INTO eval_runs (git_sha, pr_number, branch, judge_prompt_version, rag_prompt_hash) "
+                "VALUES (%s, %s, %s, %s, %s) RETURNING id",
+                (out["git_sha"] or "unknown", int(os.environ["PR_NUMBER"]) if os.environ.get("PR_NUMBER") else None,
+                 out["branch"], out["judge_prompt"], out["writer_prompt_sha1"]),
             ).fetchone()[0]
             for item in out["items"]:
                 if item["item_id"] is None:
