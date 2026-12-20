@@ -1,0 +1,50 @@
+name: baseline
+
+# After a change to the Writer step lands on main, re-measure and commit evals/baseline.json,
+# so the next pull request is compared with what main produces now.
+on:
+  push:
+    branches: [main]
+    paths:
+      - prompts/writer_system.txt
+      - prompts/report_v2.txt
+      - src/llm_as_judge/writer.py
+      - src/llm_as_judge/writer_generate.py
+      - evals/calibrated_metric.py
+      - evals/eval_set.jsonl
+
+permissions:
+  contents: write
+
+concurrency:
+  group: baseline
+  cancel-in-progress: false
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+      DEEPEVAL_TELEMETRY_OPT_OUT: "YES"
+      EVAL_JUDGE_MODEL: openai/gpt-6-luna
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked --dev
+
+      - name: Evaluate main
+        run: uv run deepeval test run evals/test_quality.py
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+
+      - name: Save and commit the baseline
+        run: |
+          uv run python -m scripts.save_baseline
+          if git diff --quiet -- evals/baseline.json; then echo "baseline unchanged"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evals/baseline.json
+          git commit -m "Update eval baseline from main [skip ci]"
+          git push
