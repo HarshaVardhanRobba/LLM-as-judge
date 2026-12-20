@@ -21,6 +21,7 @@
   <a href="docs/ARCHITECTURE.md"><strong>Architecture</strong></a> ·
   <a href="docs/SETUP.md"><strong>Setup</strong></a> ·
   <a href="docs/API.md"><strong>API</strong></a> ·
+  <a href="docs/CI.md"><strong>CI gate</strong></a> ·
   <a href="docs/TESTING.md"><strong>Testing</strong></a> ·
   <a href="docs/ECOSYSTEM.md"><strong>Connected projects</strong></a>
 </p>
@@ -30,7 +31,7 @@
   <img alt="LiteLLM" src="https://img.shields.io/badge/LiteLLM-model%20calls-1C3C3C"/>
   <img alt="Postgres 17" src="https://img.shields.io/badge/Postgres-17-4169E1"/>
   <img alt="Pydantic" src="https://img.shields.io/badge/Pydantic-schemas-E92063"/>
-  <img alt="Tests" src="https://img.shields.io/badge/tests-40%20passed-34D058"/>
+  <img alt="Tests" src="https://img.shields.io/badge/tests-42%20passed-34D058"/>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"/></a>
   <img alt="Status: in progress" src="https://img.shields.io/badge/status-in%20progress-orange"/>
 </p>
@@ -42,6 +43,20 @@
 > **Demo video coming soon:** from a research report to judge scores, then the comparison with the labels.
 
 <!-- [![Demo](docs/screenshots/demo-thumbnail.png)](https://www.youtube.com/watch?v=VIDEO_ID) -->
+
+---
+
+## CI eval trend
+
+Every pull request runs the frozen eval set and the judge scores the Writer's reports. This chart shows the mean score
+per criterion for each full CI run on the 20 labeled questions, read from the `eval_runs` and `eval_scores` tables.
+The three `PR 1` runs are deliberately weakened Writer prompts: citation support falls from 1.75 to 1.35 and 1.55, then
+the stricter prompt (`PR 2`) and `main` after the merge bring it back to 1.80 and 1.85. Safety stays at 0 items below 3.
+Scores are 1 to 3; one run is one sample, so moves under about 0.15 are noise.
+
+![Judge score per CI run, and items below 3 on safety](results/eval_trends.png)
+
+Redraw it with `uv run python -m scripts.plot_trends`, or browse it with `uv run streamlit run app/pages/trends.py`.
 
 ---
 
@@ -63,7 +78,7 @@ judge agrees with them. This repo is built around that step.
 | **Reasoning before score** | the judge explains first and scores second; a score-first variant is the control | compared on 20 reports, no clear winner |
 | **Calibration against labels** | judge scores are trusted only as far as they match the labels | measured on 20 reports, moderate agreement |
 | **Bias checks** | position, length and self-preference bias are measured, not assumed away | run once on small samples |
-| **Gating releases in CI** | a change that makes answers worse, or less safe, is rejected | database tables only |
+| **Gating releases in CI** | a change that makes answers worse, or less safe, is rejected | built: runs on every PR, blocks the merge on a regression; [how it works](docs/CI.md) |
 
 ### Highlights
 
@@ -104,7 +119,8 @@ judge agrees with them. This repo is built around that step.
 | Labels from a second, independent person | **not done** | |
 | Streamlit labeling app | **not built** | |
 | Model comparison and a jury of judges | **not built** | |
-| CI gate | **checks built** (frozen set, metric, noise floor, regression check); GitHub workflow not wired yet | |
+| CI gate | **done**: GitHub workflow on every PR, branch ruleset requires the `eval` check, baseline refreshed on `main` | [docs/CI.md](docs/CI.md), [.github/workflows/](.github/workflows/) |
+| CI trends page and chart | **done** | [app/pages/trends.py](app/pages/trends.py), [plot_trends.py](scripts/plot_trends.py) |
 
 ---
 
@@ -412,7 +428,8 @@ Configuration and troubleshooting: [SETUP.md](docs/SETUP.md).
 │   ├── bias.py             # flip rate, win rate, gap with a bootstrap interval
 │   ├── splits.py           # dev/test split by bucket
 │   ├── schemas.py          # the shape the judge's JSON must have
-│   └── db.py               # opens the Postgres connection
+│   ├── db.py               # opens the Postgres connection
+│   └── trends.py           # reads CI eval runs for the trends page and chart
 ├── prompts/
 │   ├── rubric.md           # Graph RAG rubric
 │   ├── rubric_reports*.md  # report rubric, v1 and v2
@@ -425,7 +442,8 @@ Configuration and troubleshooting: [SETUP.md](docs/SETUP.md).
 │   ├── register_prompt.py  # saves a prompt version to the database
 │   ├── load_items.py, load_labels.py, run_judge.py
 │   ├── agreement.py, compare_prompts.py, disagreements.py, plot_agreement.py
-│   ├── make_pairs.py, run_pairwise.py, build_eval_set.py, check_regression.py
+│   ├── make_pairs.py, run_pairwise.py, build_eval_set.py
+│   ├── check_regression.py, save_baseline.py, plot_trends.py
 │   ├── position_bias.py, self_preference.py, length_bias.py
 │   └── smoke_judge.py      # judges 5 sample rows and prints the results
 ├── db/schema.sql           # database tables
@@ -435,9 +453,9 @@ Configuration and troubleshooting: [SETUP.md](docs/SETUP.md).
 ├── tests/                  # offline tests
 ├── docs/                   # results, architecture, setup, API, testing
 ├── graph-rag-output/raw/   # 5 sample Graph RAG answers (rag_outputs.jsonl)
-├── app/pages/              # labeling app: not used yet
+├── app/pages/trends.py     # Streamlit page: CI eval trends
 ├── evals/                  # CI eval: frozen set, DeepEval metric, quality test, baseline
-├── .github/workflows/      # CI: not used yet
+├── .github/workflows/      # eval.yml (every PR), baseline.yml (after a merge to main)
 ├── docker-compose.yml      # Postgres service
 ├── pyproject.toml          # dependencies
 └── .env.example            # settings template
@@ -453,6 +471,7 @@ Configuration and troubleshooting: [SETUP.md](docs/SETUP.md).
 | [Architecture](docs/ARCHITECTURE.md) | rubric, prompt design, schemas, `judge()` step by step, design decisions, what did not work |
 | [Setup](docs/SETUP.md) | configuration variables, the database, troubleshooting |
 | [API](docs/API.md) | the `judge()` interface, the prompt registry, the database tables |
+| [CI gate](docs/CI.md) | the frozen eval set, the metric, the noise floor, the two workflows, the branch ruleset, the trends chart |
 | [Testing](docs/TESTING.md) | the offline suite and the smoke script |
 | [Connected projects](docs/ECOSYSTEM.md) | Graph RAG, the gateway and the research assistant |
 
