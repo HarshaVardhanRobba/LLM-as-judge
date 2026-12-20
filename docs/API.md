@@ -108,7 +108,7 @@ uv run python scripts/register_prompt.py --name judge_v2 --file prompts/judge_v2
 
 ## Database
 
-[db/schema.sql](../db/schema.sql). Everything below is used except the two CI tables.
+[db/schema.sql](../db/schema.sql). Every table below is used.
 
 | Table | Holds | Used today |
 |---|---|---|
@@ -119,8 +119,8 @@ uv run python scripts/register_prompt.py --name judge_v2 --file prompts/judge_v2
 | `judge_scores` | score, reasoning and raw JSON per run, item and criterion | **yes** |
 | `pairs` | answer pairs for the bias checks: 20 `position` and 20 `self_pref` pairs; `length` pairs are not used (the length test pads reports instead) | **yes** (`make_pairs.py`) |
 | `pairwise_verdicts` | A, B or tie verdicts in `AB` or `BA` order, stored in the pair's original labels | **yes** (`run_pairwise.py`) |
-| `eval_runs` | one CI evaluation per commit or PR, with pass or fail | no, CI is not built |
-| `eval_scores` | scores of a CI evaluation per item and criterion | no, CI is not built |
+| `eval_runs` | one CI evaluation: commit, PR number, branch, judge prompt, Writer prompt hash (`passed` is not filled in yet) | **yes** (`evals/test_quality.py`, read by `trends.py`) |
+| `eval_scores` | scores of a CI evaluation per item and criterion; labeled items only, because it points at `items` | **yes** |
 
 `pairwise_verdicts."order"` is a reserved word in SQL, so it must be double-quoted in queries.
 

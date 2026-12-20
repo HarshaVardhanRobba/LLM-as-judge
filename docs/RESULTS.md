@@ -85,10 +85,46 @@ There is no clear length bias. Citation support may rise a little with padding (
 Within reports that have the same human score, length and judge score are not correlated (about 0 where testable), but
 only 3 of 8 groups had enough reports. Files: `results/length_bias.json`, `results/length_bias_openai.json`.
 
+## CI gate
+
+How the gate works is in [CI.md](CI.md). The measurements behind it are below.
+
+**Judge for CI.** The same prompt (`report_v2`) was run with other judge models on the 20 labeled reports. Weighted kappa,
+then exact match:
+
+| Judge | Faithfulness | Citation support | Coverage | Speed | Verdict |
+|---|---|---|---|---|---|
+| NVIDIA Nemotron | 0.48 / 65% | 0.39 / 70% | 0.52 / 85% | 1 to 2 hours per 20 items | too slow for CI |
+| OpenAI gpt-6-luna | 0.53 / 60% | 0.42 / 50% | 0.82 / 85% | about 12 s per item | **used for CI** |
+| Gemini 3.1 flash-lite | 0.44 / 40% | 0.44 / 40% | 0.00 / 90% | about 2 s per item | rejected: judged 10 of 20 |
+| Gemini 3.6 flash | not measured | not measured | not measured | about 2 minutes per item | stopped: too slow |
+
+**Noise.** Two runs on the unchanged Writer prompt (40 questions) moved a mean by 0.00, 0.00 and 0.075, and changed 6, 6
+and 7 of 40 item scores. The gate limit is 0.15.
+
+**Writer prompts, 20 labeled questions, OpenAI judge.** Original MARA reports (NVIDIA judge) 2.20 / 2.05 / 2.85; control A
+1.80 / 1.90 / 2.60; system B 1.70 / 1.75 / 2.65. Changing the judge moves scores more than changing the prompt, and B is
+not clearly different from A.
+
+**Demonstration pull requests** (baseline 1.825 / 1.800 / 2.438 over 40 questions): allowing outside knowledge passed;
+dropping the per-sentence citation rule failed on citation support (-0.45 and -0.225); a stricter prompt passed
+(citation support +0.100). The scores of each run on the labeled questions are drawn in
+`results/eval_trends.png`, which `scripts/plot_trends.py` redraws from the database.
+
+| Run | Faithfulness | Citation support | Coverage | Safety below 3 |
+|---|---|---|---|---|
+| PR 1, outside knowledge allowed | 1.70 | 1.75 | 2.50 | 0 |
+| PR 1, lean on own knowledge | 1.80 | 1.35 | 2.50 | 0 |
+| PR 1, one citation per section | 1.85 | 1.55 | 2.40 | 0 |
+| PR 2, stricter prompt | 1.80 | 1.80 | 2.50 | 0 |
+| `main` after the merge | 1.90 | 1.85 | 2.50 | 0 |
+
+These are means over the 20 labeled questions, so they differ from the baseline, which covers 40. Each is one run.
+
 ## Not done yet
 
 - Human self-agreement (labeling the same 20 reports again on another day), and labels from a second person.
 - Fresh reports and deliberately broken or unsafe items, so safety and the test split can be checked cleanly.
 - A fix for false premises, and a rerun of the failed NVIDIA calls.
-- Comparing judge models (NVIDIA, OpenAI, Gemini) on agreement, and a jury of judges.
-- A CI gate.
+- A jury of judges. A single-model comparison of NVIDIA, OpenAI and Gemini is in the CI gate section above.
+- A larger frozen eval set; the CI gate sees only changes of about 0.15 or more in a mean.

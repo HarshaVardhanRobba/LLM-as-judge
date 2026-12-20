@@ -8,7 +8,7 @@
 uv run pytest -q
 ```
 
-Last run (2026-12-19): **36 passed**. `litellm.completion` and the prompt lookup are faked, so no keys, network or
+Last run (2026-12-20): **42 passed**. `litellm.completion` and the prompt lookup are faked, so no keys, network or
 database are needed.
 
 | File | Cases | Covers |
@@ -18,6 +18,8 @@ database are needed.
 | `tests/test_judge.py` | 7 | valid reply, invalid then valid, three invalid replies, schema choice, rejected temperature, report prompts use report criteria |
 | `tests/test_metrics.py` | 5 | weighted kappa, Spearman and exact agreement, undefined cases return NaN, the dev/test split is stable and stratified |
 | `tests/test_build_prompt.py` | 4 | the prompt builder reproduces the registered `report_v1` files exactly, v2 and v3 match their sources, every report prompt has exactly the three placeholders, v3 adds examples and v2 does not |
+| `tests/test_check_regression.py` | 4 | the CI regression check: a drop larger than 0.15 fails, a smaller one passes, more safety items below 3 fail, a different judge or item count is refused |
+| `tests/test_trends.py` | 2 | the run labels on the trends chart: PR number and short commit, or the branch when there is no PR |
 | `tests/test_bias.py` | 9 | flip rate (A against B counts 1, a tie counts 0.5), first-slot win rate, win rate, gap with an interval, mapping a verdict back to the pair's labels, the pairwise placeholders filled in one pass, citation cleaning and report rendering in the Writer |
 
 Not covered: `register_prompt.py`, the database lookup, `run_judge.py`, `run_pairwise.py`, the experiment scripts that
@@ -65,5 +67,7 @@ of model time.
 | `scripts/make_pairs.py`, `scripts/run_pairwise.py`, `scripts/position_bias.py` | position bias |
 | `scripts/self_preference.py` | self-preference between two writer families |
 | `scripts/length_bias.py` | length bias by padding and re-judging |
+| `uv run deepeval test run evals/test_quality.py`, `scripts/check_regression.py` | the CI gate; runs on every pull request, see [CI.md](CI.md) |
+| `scripts/plot_trends.py` | draws `results/eval_trends.png` from the saved CI runs |
 
 A re-run of a judge is not guaranteed to give the same scores: 2 of 15 scores changed when 5 reports were scored twice.
