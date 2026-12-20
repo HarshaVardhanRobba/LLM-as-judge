@@ -23,6 +23,8 @@ The numbered steps, with Windows, Linux and macOS commands, are in the
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `NVIDIA_NIM_API_KEY` | LiteLLM | set the one that matches the provider in `JUDGE_MODEL` |
 | `JUDGE_MODEL` | `judge()` | LiteLLM model string, `<provider>/<model id>`. The prefix picks the provider and its key |
 | `JUDGE_TEMPERATURE` | `judge()` | default 0 |
+| `NEON_DATABASE_URL` | `llm_as_judge.trends`, CI | the hosted Postgres that CI writes eval runs to. The trends page and chart read it first and fall back to `DATABASE_URL` |
+| `EVAL_JUDGE_MODEL`, `EVAL_WRITER_MODEL` | `evals/`, CI | the CI judge (`openai/gpt-6-luna`) and Writer (`openai/gpt-4o-mini`). See [CI.md](CI.md) |
 | `JUDGE_MODEL_ALT` | `scripts/run_phase4.sh` | the OpenAI judge for the bias tests, for example `openai/gpt-6-luna`. Only models your key can use work: `gpt-6.2-luna` does not exist, `gpt-6-luna` does |
 
 ## Database
