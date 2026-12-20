@@ -31,7 +31,7 @@ jobs:
         run: uv run deepeval test run evals/test_quality.py
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
 
       - name: Check for a regression against the baseline
         run: |
