@@ -35,6 +35,7 @@ jobs:
 
       - name: Check for a regression against the baseline
         run: |
+          set -o pipefail
           uv run python -m scripts.check_regression | tee check.txt
           { echo '### Eval gate'; echo '```'; cat check.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
